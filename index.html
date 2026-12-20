@@ -40,7 +40,9 @@
   --rev:#8FB0FF;
   color-scheme: dark;
 }
-*,*::before,*::after{box-sizing:inherit}
+*,*::before,*::after{box-sizing:border-box}
+/* hidden gilt auch für Elemente, deren Klasse ein display setzt (.btn, .desc) */
+[hidden]{display:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperlegible Eingebettet","Atkinson Hyperlegible",Verdana,"Segoe UI",system-ui,sans-serif;font-size:1.0625rem;line-height:1.5}
 @media (min-width:700px){body{font-size:1.125rem}}
@@ -56,15 +58,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Atkinson Hyperl
 .logo i:nth-child(5){background:var(--sel)}
 h1{font-size:clamp(1.3rem,4.5vw,1.9rem);line-height:1.1;margin:0;white-space:nowrap}
 .tagline{margin:.1rem 0 0;color:var(--muted);font-size:.95rem;line-height:1.3}
-.icon-btn{flex:none;font:inherit;font-weight:700;min-height:48px;padding:.4rem .9rem;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
-.icon-btn:hover{border-color:var(--ink)}
 
 /* Raster */
 main{max-width:76rem;margin:0 auto;padding:.75rem 1rem 2.5rem;display:grid;gap:1rem}
 @media (min-width:1000px){
   main{grid-template-columns:minmax(0,26rem) minmax(0,1fr);align-items:start;gap:1.5rem}
-  .reader{grid-column:2;grid-row:2 / span 3;position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem)}
+  .reader{grid-column:2;grid-row:3;position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem)}
 }
+
+/* Historie, Einstellungen und Bedienung: zugeklappt direkt unter der Hauptüberschrift */
+.tools{grid-column:1 / -1;display:grid;gap:1rem;align-items:start}
+@media (min-width:1000px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Karten */
 .step,details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
@@ -96,27 +100,21 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .btn:hover{border-color:var(--ink)}
 .btn.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 .btn.primary:hover{filter:brightness(1.15)}
-.btn.start{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
-.btn.start:hover{filter:brightness(1.05)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.big{width:100%;font-size:1.15rem;min-height:60px}
-.ico{font-size:1.2em;line-height:1}
-.key{font-weight:400;opacity:.75;font-size:.85em}
-.meta{color:var(--muted);margin:.75rem 0 0}
 .done-msg{display:none;margin:0 0 1rem;padding:.75rem 1rem;border-radius:14px;background:var(--sel);color:var(--sel-ink);font-weight:700;font-size:1.1rem;align-items:center;gap:.6rem}
 .step.done .done-msg{display:flex}
 .done-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--sel-ink);color:var(--sel)}
-.btn.home{grid-column:1 / -1;width:100%;min-height:76px;flex-direction:column;gap:.15rem;border-radius:var(--radius);padding:.8rem 1rem}
-.home-title{font-size:1.35rem}
-.home-sub{font-weight:400;font-size:.95rem;opacity:.85}
+/* Überschrift mit dem aktuellen Sudoku: schlichter Text, damit sie nicht wie ein Knopf aussieht */
+.home{grid-column:1 / -1;padding:.5rem .1rem 0}
+.home-title{font-size:1.35rem;line-height:1.25;margin:0}
+.home-sub{font-size:.95rem;color:var(--muted);margin:.15rem 0 0}
+.home-sub:empty{display:none}
 
 /* Vorlesen */
-.empty-note{color:var(--muted);margin:0;padding:1.5rem 1rem;text-align:center;border:2px dashed var(--line);border-radius:14px}
 .say-card{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;margin-bottom:1rem}
 .prog{margin:0 0 .25rem;color:var(--muted);font-size:.9rem;font-weight:700}
 .say{margin:0;font-size:1.25rem;line-height:1.4;min-height:2.8em}
-.reader-body{display:grid;gap:1rem}
-@media (min-width:700px){.reader-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .board{display:grid;grid-template-columns:repeat(3,1fr);width:100%;max-width:24rem;aspect-ratio:1/1;border:3px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--line-strong);gap:3px;margin:0 auto}
 .blk{font:inherit;border:0;padding:0;margin:0;cursor:pointer;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1px;background-color:var(--line);color:var(--ink)}
 .blk span{background:var(--surface);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:min(1.5rem,5.5vw)}
@@ -124,31 +122,33 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .blk.cur span{background:var(--sel);color:var(--sel-ink)}
 .blk:focus-visible{outline:4px solid var(--focus);outline-offset:-4px;position:relative;z-index:1}
 @media (forced-colors: active){.blk.cur{outline:4px solid Highlight;outline-offset:-4px}}
-.controls{display:grid;gap:.5rem}
-.ctl-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-.ctl-row .btn{flex-direction:column;gap:.15rem;min-height:64px;font-size:.98rem}
-.keys3{color:var(--muted);font-size:.9rem;margin:.25rem 0 0}
-#area3:focus-visible{outline:3px solid var(--focus);outline-offset:6px;border-radius:10px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;width:100%;max-width:24rem;margin:1rem auto 0}
+#reader-area[hidden]+.controls{margin-top:0}
+#btn-new{grid-column:1 / -1}
+/* „Gelöst“ ist ein Umschalter: gedrückt gelb mit Haken */
+#btn-solved .chk{display:none}
+#btn-solved[aria-pressed="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+#btn-solved[aria-pressed="true"] .chk{display:inline}
+/* Kurze Tastenliste unter „Bedienung und Tastenkürzel“ */
+.keys{list-style:none;margin:0;padding:0;font-size:.95rem}
+.keys li{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-top:1px solid var(--line)}
+.keys b{text-align:right}
+.keys li:first-child{border-top:0}
 
-/* Handy: Steuerung bleibt unten am Daumen */
 @media (max-width:699px){
-  .ctl-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
-  .ctl-row .btn{font-size:.8rem;min-height:68px;padding:.4rem .25rem;border-radius:12px}
-  #area3.started #btn-start{display:none}
-  .controls{position:sticky;bottom:0;z-index:5;background:var(--surface);margin:0 -1.1rem -1.25rem;padding:.75rem 1.1rem calc(.9rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-radius:0 0 var(--radius) var(--radius)}
   .board{max-width:20rem}
 }
 @media (max-width:520px){
   .tagline{display:none}
-  .icon-btn{padding:.35rem .8rem;font-size:.95rem}
 }
-/* Touch-Geräte: Tastenhinweise ausblenden */
-@media (hover: none) and (pointer: coarse){ .key, .keys3{display:none} }
-
 /* Einstellungen */
 details{padding:0 1.1rem}
 details[open]{padding-bottom:1.1rem}
-summary{font-weight:700;font-size:1.1rem;padding:.9rem 0;cursor:pointer;min-height:52px;list-style-position:inside}
+summary{font-weight:700;font-size:1.1rem;padding:.7rem 0;cursor:pointer;box-sizing:border-box;min-height:52px;display:flex;align-items:center;gap:.5rem}
+summary::-webkit-details-marker{display:none}
+/* Dreieck aus Rahmenlinien statt eines Zeichens, damit Screenreader es nicht mitlesen */
+summary::before{content:"";flex:none;width:0;height:0;border:.35em solid transparent;border-left:.5em solid currentColor;border-right:0}
+details[open]>summary::before{transform:rotate(90deg)}
 .setting{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem 0;border-top:1px solid var(--line)}
 .setting input{width:1.35rem;height:1.35rem;accent-color:var(--ink);margin:.15rem 0 0;flex:none}
 .desc{display:block;color:var(--muted);font-size:.9rem;line-height:1.35}
@@ -158,11 +158,20 @@ select,input[type=range]{font:inherit;width:100%;min-height:48px}
 select{padding:.4rem .6rem;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
 input[type=range]{accent-color:var(--ink)}
 
-dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);color:var(--ink);padding:1.4rem;max-width:min(30rem,calc(100vw - 2rem));width:100%}
-dialog::backdrop{background:rgba(5,10,20,.6)}
-dialog h2{margin-top:0;font-size:1.3rem}
-.dlg-actions{display:grid;gap:.5rem;margin-top:1rem}
-@media (min-width:500px){.dlg-actions{grid-template-columns:1fr 1fr}}
+/* Historie: aufgeklappt über die ganze Breite, damit die Tabelle Platz hat */
+@media (min-width:1000px){
+  .tools #history[open]{grid-column:1 / -1}
+  .acts{grid-auto-flow:column;justify-content:start}
+}
+#hist-msg:empty{margin:0}
+.acts{display:grid;gap:.35rem}
+#hist-table .btn[aria-current="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
+#hist-table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.5rem}
+#hist-table th,#hist-table td{text-align:left;vertical-align:top;padding:.55rem .5rem .55rem 0;border-top:1px solid var(--line)}
+#hist-table thead th{border-top:0;color:var(--muted)}
+#hist-table td:last-child,#hist-table th:last-child{padding-right:0}
+#hist-table .btn{min-height:44px;font-size:.85rem;padding:.3rem .6rem}
+
 </style>
 </head>
 <body>
@@ -174,82 +183,85 @@ dialog h2{margin-top:0;font-size:1.3rem}
       <p class="tagline">Erzeugt ein Sudoku und liest die Zahlen für dein eigenes Spielbrett vor.</p>
     </div>
   </div>
-  <button type="button" class="icon-btn" id="btn-settings">Einstellungen</button>
 </header>
 
 <main>
-  <button type="button" class="btn primary home" id="btn-home" aria-keyshortcuts="S"><span class="home-title">Neues Sudoku</span><span class="home-sub">Eingabe drücken, um die Schwierigkeit zu wählen. Kurzwahl überall: Taste S</span></button>
+  <div class="tools">
+    <details id="history">
+      <summary>Historie</summary>
+      <p class="desc" id="hist-count"></p>
+      <p class="desc" id="hist-msg" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="field"><button type="button" class="btn" id="btn-export">Historie als CSV-Datei exportieren</button></div>
+      <table id="hist-table">
+        <caption class="sr-only">Erzeugte Sudokus, neueste zuerst</caption>
+        <thead><tr><th scope="col">Nr.</th><th scope="col">Stufe</th><th scope="col">Erzeugt</th><th scope="col">Gelöst</th><th scope="col">Aktionen</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </details>
+    <details id="settings">
+      <summary>Einstellungen für die Sprachausgabe</summary>
+      <label class="setting"><input type="checkbox" id="set-speech"><span><span class="lbl">Eingebaute Sprachausgabe</span><span class="desc">Liest alles mit der Stimme des Browsers vor. Nur ohne Screenreader einschalten, sonst wird alles doppelt gesprochen.</span></span></label>
+      <div class="field"><label class="f" for="set-voice">Stimme</label><select id="set-voice"></select></div>
+      <div class="field"><label class="f" for="set-rate">Sprechtempo: <output id="rate-out" for="set-rate">1</output></label><input type="range" id="set-rate" min="0.5" max="1.8" step="0.1"></div>
+      <label class="setting"><input type="checkbox" id="set-count"><span><span class="lbl">Anzahl der Zahlen pro Feld ansagen</span><span class="desc">Zum Beispiel „Feld oben links, 3 Zahlen: 2, 4 und 8“.</span></span></label>
+      <div class="field"><button type="button" class="btn" id="btn-test">Stimme testen</button></div>
+      <p class="desc" id="speech-warn" hidden>Dein Browser bietet keine eingebaute Sprachausgabe. Alle Ansagen gehen trotzdem an deinen Screenreader.</p>
+    </details>
+    <details id="help">
+      <summary>Bedienung und Tastenkürzel</summary>
+      <ul class="keys" aria-label="Tastenkürzel">
+        <li><span>2D-Navigation:</span> <b>Pfeiltasten</b></li>
+        <li><span>Lineare Navigation:</span> <b>Tab</b></li>
+        <li><span>Weiter:</span> <b>Enter oder Leertaste</b></li>
+        <li><span>Wiederholen:</span> <b>W</b></li>
+        <li><span>Alle Felder vorlesen:</span> <b>A</b></li>
+        <li class="tts-only"><span>Stimme stoppen:</span> <b>Esc</b></li>
+        <li><span>Einen Schritt zurück:</span> <b>Rücktaste</b></li>
+        <li><span>Schwierigkeit wählen:</span> <b>S</b></li>
+        <li><span>Neues Sudoku:</span> <b>N</b></li>
+      </ul>
+      <p class="hint">Weiter liest erst die Zahlen eines Feldes, dann ihre Positionen, dann das nächste Feld.</p>
+    </details>
+  </div>
+  <div class="home" id="current">
+    <h2 class="home-title" id="cur-title">Noch kein Sudoku erzeugt</h2>
+    <p class="home-sub" id="cur-sub">Schwierigkeit wählen, dann „Sudoku erzeugen“ oder die Taste N drücken.</p>
+    <p class="home-sub" id="meta"></p>
+  </div>
   <section class="step active" id="step1" aria-labelledby="h1s">
     <h2 id="h1s"><span class="n" aria-hidden="true"><span class="num">1</span><span class="chk">✓</span></span>Schwierigkeit wählen</h2>
     <fieldset>
-      <legend class="sr-only">Schwierigkeit. Mit Pfeiltasten wählen, mit Eingabe bestätigen.</legend>
+      <legend class="sr-only">Schwierigkeit</legend>
       <div class="levels">
-        <label class="level"><input type="radio" name="level" value="leicht"><span><b>Leicht</b><small>Etwa 38 Zahlen. Nur einfache Schritte nötig.</small></span><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="mittel"><span><b>Mittel</b><small>Etwa 31 Zahlen. Nur einfache Schritte, aber weniger Hilfe.</small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="schwer"><span><b>Schwer</b><small><span data-range="schwer"></span> Braucht Techniken wie Blockaden, Paare, Drillinge, X-Wing und XY-Wing. <span data-bank="schwer"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="experte"><span><b>Experte</b><small><span data-range="experte"></span> Braucht fortgeschrittene Techniken wie Swordfish, Unique Rectangles, Ketten und Forcing Chains. <span data-bank="experte"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="meister"><span><b>Meister</b><small><span data-range="meister"></span> Aus der Rangliste der schwersten Sudokus. Braucht verschachtelte Ketten. <span data-bank="meister"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="extrem" checked><span><b>Extrem</b><small><span data-range="extrem"></span> Die schwersten bekannten Sudokus der Welt. <span data-bank="extrem"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
+        <label class="level"><input type="radio" name="level" value="leicht"><span><b>Leicht</b><small>Etwa 38 Zahlen. Nur einfache Schritte nötig. <span data-solved="leicht"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="mittel"><span><b>Mittel</b><small>Etwa 31 Zahlen. Nur einfache Schritte, aber weniger Hilfe. <span data-solved="mittel"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="schwer"><span><b>Schwer</b><small><span data-range="schwer"></span> Braucht Techniken wie Blockaden, Paare, Drillinge, X-Wing und XY-Wing. <span data-bank="schwer"></span> <span data-solved="schwer"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="experte"><span><b>Experte</b><small><span data-range="experte"></span> Braucht fortgeschrittene Techniken wie Swordfish, Unique Rectangles, Ketten und Forcing Chains. <span data-bank="experte"></span> <span data-solved="experte"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="meister"><span><b>Meister</b><small><span data-range="meister"></span> Aus der Rangliste der schwersten Sudokus. Braucht verschachtelte Ketten. <span data-bank="meister"></span> <span data-solved="meister"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="extrem" checked><span><b>Extrem</b><small><span data-range="extrem"></span> Die schwersten bekannten Sudokus der Welt. <span data-bank="extrem"></span> <span data-solved="extrem"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
       </div>
     </fieldset>
-    <p class="hint">Mit den Pfeiltasten wählen, mit Eingabe bestätigen. Rücktaste führt zum Startpunkt.</p>
+    <p class="hint">Kurzwahl überall: Taste S springt zur Schwierigkeit.</p>
   </section>
 
-  <section class="step active" id="step2" aria-labelledby="h2s">
-    <h2 id="h2s"><span class="n" aria-hidden="true"><span class="num">2</span><span class="chk">✓</span></span>Sudoku erzeugen</h2>
-    <button type="button" class="btn primary big" id="btn-new">Sudoku erzeugen</button>
-    <p class="meta" id="meta">Noch kein Sudoku erzeugt.</p>
-    <p class="hint">Rücktaste führt zurück zu Schritt 1.</p>
-  </section>
-
-  <section class="step reader" id="step3" aria-labelledby="h3s">
-    <h2 id="h3s" tabindex="-1"><span class="n" aria-hidden="true"><span class="num">3</span><span class="chk">✓</span></span>Zahlen vorlesen lassen</h2>
+  <section class="step reader" id="step2" aria-labelledby="h2s">
+    <h2 id="h2s"><span class="n" aria-hidden="true"><span class="num">2</span><span class="chk">✓</span></span>Sudoku erzeugen und vorlesen</h2>
     <p class="done-msg" aria-hidden="true"><span class="done-ico">✓</span>Alle Felder sind vorgelesen. Viel Spaß beim Lösen!</p>
-    <p class="empty-note" id="empty3">Erzeuge zuerst ein Sudoku in Schritt 2.</p>
-    <div id="area3" hidden tabindex="-1" role="application" aria-label="Vorlesebereich" aria-describedby="keys3">
+    <div id="reader-area" hidden>
       <div class="say-card">
         <p class="prog" id="prog" aria-hidden="true"></p>
         <p class="say" id="say" role="status" aria-live="polite" aria-atomic="true"></p>
       </div>
-      <div class="reader-body">
-        <div class="board" id="board" role="group" aria-label="Spielbrett mit 9 Feldern. Jedes Feld ist eine Schaltfläche, die seine Zahlen vorliest."></div>
-        <div class="controls">
-          <button type="button" class="btn big start" id="btn-start">Start: mit Feld oben links beginnen <span class="key" aria-hidden="true">(Eingabe)</span></button>
-          <button type="button" class="btn primary big" id="btn-next" aria-keyshortcuts="ArrowRight"><span id="next-label">Weiter</span> <span class="ico" aria-hidden="true">→</span></button>
-          <div class="ctl-row">
-            <button type="button" class="btn" id="btn-prev" aria-keyshortcuts="ArrowLeft"><span class="ico" aria-hidden="true">←</span>Vorheriges Feld</button>
-            <button type="button" class="btn" id="btn-again" aria-keyshortcuts="ArrowUp"><span class="ico" aria-hidden="true">↑</span>Wiederholen</button>
-            <button type="button" class="btn" id="btn-all" aria-keyshortcuts="ArrowDown"><span class="ico" aria-hidden="true">↓</span>Alle Felder vorlesen</button>
-            <button type="button" class="btn" id="btn-stop" aria-keyshortcuts="Space"><span class="ico" aria-hidden="true">■</span>Vorlesen stoppen</button>
-          </div>
-          <p class="keys3" id="keys3">Tastatur in diesem Bereich: Pfeil rechts weiter, Pfeil links vorheriges Feld, Pfeil nach oben wiederholen, Pfeil nach unten alle Felder vorlesen, Leertaste vorlesen stoppen, Rücktaste zurück zu Schritt 2, S neues Sudoku.</p>
-        </div>
-      </div>
+      <div class="board" id="board" role="application" aria-label="Spielbrett"></div>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn" id="btn-all" aria-keyshortcuts="A" hidden>Alle Felder vorlesen</button>
+      <button type="button" class="btn" id="btn-solved" aria-pressed="false" hidden><span class="chk" aria-hidden="true">✓</span>Gelöst</button>
+      <button type="button" class="btn primary" id="btn-new" aria-keyshortcuts="N">Sudoku erzeugen</button>
     </div>
   </section>
 
-  <details id="settings">
-    <summary>Einstellungen für die Sprachausgabe</summary>
-    <label class="setting"><input type="checkbox" id="set-speech"><span><span class="lbl">Eingebaute Sprachausgabe</span><span class="desc">Liest alles mit der Stimme des Browsers vor. Mit Screenreader kannst du sie ausschalten, damit nichts doppelt gesprochen wird.</span></span></label>
-    <div class="field"><label class="f" for="set-voice">Stimme</label><select id="set-voice"></select></div>
-    <div class="field"><label class="f" for="set-rate">Sprechtempo: <output id="rate-out" for="set-rate">1</output></label><input type="range" id="set-rate" min="0.5" max="1.8" step="0.1"></div>
-    <label class="setting"><input type="checkbox" id="set-count"><span><span class="lbl">Anzahl der Zahlen pro Feld ansagen</span><span class="desc">Zum Beispiel „Feld oben links, 3 Zahlen: 2, 4 und 8“.</span></span></label>
-    <div class="field"><button type="button" class="btn" id="btn-test">Stimme testen</button></div>
-    <p class="desc" id="speech-warn" hidden>Dein Browser bietet keine eingebaute Sprachausgabe. Alle Ansagen gehen trotzdem an deinen Screenreader.</p>
-  </details>
 </main>
-
-<dialog id="dlg" aria-labelledby="dlg-title" aria-describedby="dlg-text">
-  <form method="dialog">
-    <h2 id="dlg-title"></h2>
-    <p id="dlg-text"></p>
-    <p class="keys3">Pfeiltasten wechseln, Eingabe bestätigt, Esc bricht ab.</p>
-    <div class="dlg-actions">
-      <button class="btn primary" value="yes" id="dlg-yes"></button>
-      <button class="btn" value="no" autofocus>Abbrechen</button>
-    </div>
-  </form>
-</dialog>
 
 <script>
 (() => {
@@ -3552,12 +3564,13 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const listDE = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];
 
 /* ---------- Speicher ---------- */
-const KEY_SET = 'sudoku-ansage-settings-v2', KEY_GAME = 'sudoku-ansage-game-v2';
+const KEY_SET = 'sudoku-ansage-settings-v4', KEY_GAME = 'sudoku-ansage-game-v2';
 const store = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-const settings = Object.assign({speech: true, voice: '', rate: 0.9, count: true}, store.get(KEY_SET) || {});
+// Die eingebaute Stimme ist aus, solange sie niemand einschaltet: Ansagen gehen an den Screenreader
+const settings = Object.assign({speech: false, voice: '', rate: 1.2, count: true}, store.get(KEY_SET) || {});
 const saveSettings = () => store.set(KEY_SET, settings);
 
 /* ---------- Sprache ---------- */
@@ -3573,8 +3586,9 @@ function utter(text, onstart) {
 }
 function stopSpeech() { if (hasTTS) { clearTimeout(speakTimer); window.speechSynthesis.cancel(); } }
 // parts: [{text, onstart}] oder ein Text
+const ttsOn = () => hasTTS && settings.speech;
 function speak(parts) {
-  if (!hasTTS || !settings.speech) return;
+  if (!ttsOn()) return;
   if (typeof parts === 'string') parts = [{text: parts}];
   stopSpeech();
   speakTimer = setTimeout(() => parts.forEach(p => window.speechSynthesis.speak(utter(p.text, p.onstart))), 50);
@@ -3585,6 +3599,144 @@ function announce(text, parts, el = sayEl) { liveSet(el, text); speak(parts || t
 
 /* ---------- Zustand ---------- */
 let S = null, generating = false;
+
+/* ---------- Historie ----------
+   Jedes erzeugte Sudoku bekommt einen Eintrag mit Zeitstempel, „Gelöst“ stempelt ebenfalls mit Datum und Zeit.
+   Eintrag: {nr, level, clues, base, puzzle (81 Zeichen), gen (ISO-Zeit oder null), sol (ISO-Zeit oder null)} */
+const KEY_HIST = 'sudoku-ansage-historie-v1';
+let hist = store.get(KEY_HIST);
+if (!Array.isArray(hist)) hist = [];
+const saveHist = () => store.set(KEY_HIST, hist);
+const two = n => String(n).padStart(2, '0');
+const dateDE = d => `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
+const timeDE = d => `${two(d.getHours())}:${two(d.getMinutes())}`;
+const whenCell = iso => { const d = new Date(iso); return `${dateDE(d)}, ${timeDE(d)} Uhr`; };
+const whenText = iso => { const d = new Date(iso); return `am ${dateDE(d)} um ${timeDE(d)} Uhr`; };
+const curEntry = () => S ? hist.find(e => e.nr === S.hid) || null : null;
+/* Fortlaufende Nummer: auch nach dem Löschen wird keine Nummer ein zweites Mal vergeben */
+const KEY_SEQ = 'sudoku-ansage-historie-nr-v1';
+function nextNr() {
+  const nr = Math.max(+store.get(KEY_SEQ) || 0, hist.reduce((m, x) => Math.max(m, x.nr), 0)) + 1;
+  store.set(KEY_SEQ, nr);
+  return nr;
+}
+function addHist(gen) {
+  const e = {nr: nextNr(), level: S.level, clues: S.clues, base: S.base,
+    puzzle: S.puzzle.map(v => v || '.').join(''), gen, sol: null};
+  hist.push(e); saveHist();
+  S.hid = e.nr;
+  return e;
+}
+function setSolved(e, solved, el) {
+  e.sol = solved ? new Date().toISOString() : null;
+  saveHist(); renderHist();
+  announce(solved ? `Sudoku Nr. ${e.nr} als gelöst markiert ${whenText(e.sol)}.` : `Sudoku Nr. ${e.nr} als ungelöst markiert.`, null, el);
+}
+function renderHist() {
+  // Überschrift und Gelöst-Umschalter: das aktuelle Sudoku
+  const cur = curEntry();
+  const solvedText = cur && (cur.sol ? `Gelöst ${whenText(cur.sol)}.` : 'Noch nicht gelöst.');
+  $('#cur-title').textContent = cur ? `Aktuelles Sudoku: Nr. ${cur.nr}, ${LEVELS[cur.level].name}` : 'Noch kein Sudoku erzeugt';
+  $('#cur-sub').textContent = cur ? `${cur.clues} Zahlen vorgegeben. Erzeugt ${cur.gen ? whenText(cur.gen) : 'zu unbekannter Zeit'}. ${solvedText}`
+    : 'Schwierigkeit wählen, dann „Sudoku erzeugen“ oder die Taste N drücken.';
+  $('#btn-solved').setAttribute('aria-pressed', cur && cur.sol ? 'true' : 'false');
+  // Abschluss der Stufenbeschreibungen: wie viele der erzeugten Sudokus dieser Stufe gelöst sind
+  document.querySelectorAll('[data-solved]').forEach(el => {
+    const mine = hist.filter(e => e.level === el.dataset.solved);
+    el.textContent = mine.length ? `${mine.filter(e => e.sol).length} von ${mine.length} gelöst.` : '';
+  });
+  // Tabelle, neueste zuerst
+  const solved = hist.filter(e => e.sol).length;
+  $('#hist-count').textContent = hist.length ? `${hist.length} ${hist.length === 1 ? 'Sudoku' : 'Sudokus'} erzeugt, davon ${solved} gelöst.` : 'Noch kein Sudoku erzeugt.';
+  const body = $('#hist-table tbody');
+  body.textContent = '';
+  for (const e of hist.slice().reverse()) {
+    const tr = document.createElement('tr');
+    const cell = (tag, text) => { const c = document.createElement(tag); c.textContent = text; tr.appendChild(c); return c; };
+    cell('th', e.nr).scope = 'row';
+    cell('td', LEVELS[e.level] ? LEVELS[e.level].name : e.level);
+    cell('td', e.gen ? whenCell(e.gen) : 'unbekannt');
+    cell('td', e.sol ? whenCell(e.sol) : 'offen');
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    const button = (act, text, label) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn'; b.dataset.nr = e.nr; b.dataset.act = act;
+      b.textContent = text; b.setAttribute('aria-label', label);
+      acts.appendChild(b);
+      return b;
+    };
+    if (cur === e) button('load', 'Geladen', `Nr. ${e.nr} ist geladen`).setAttribute('aria-current', 'true');
+    else button('load', 'Laden', `Nr. ${e.nr} laden`);
+    if (e.sol) button('solve', 'Als ungelöst markieren', `Nr. ${e.nr} als ungelöst markieren`);
+    else button('solve', 'Als gelöst markieren', `Nr. ${e.nr} als gelöst markieren`);
+    button('del', 'Löschen', `Nr. ${e.nr} löschen`);
+    cell('td', '').appendChild(acts);
+    body.appendChild(tr);
+  }
+}
+const loadedText = e => `Sudoku Nr. ${e.nr}, ${LEVELS[e.level].name}, ${e.gen ? `vom ${dateDE(new Date(e.gen))} um ${timeDE(new Date(e.gen))} Uhr ` : ''}ist geladen.`;
+/* Ein Sudoku aus der Historie wieder laden. Die Lösung wird aus dem Rätsel neu berechnet. */
+function loadEntry(e) {
+  stopSpeech();
+  const puzzle = parseGrid(e.puzzle);
+  S = {level: e.level, puzzle, solution: solve(puzzle, 1, false).solution, clues: e.clues, base: e.base || '', revealed: [], done: [], hintCell: -1, cur: 0, stage: 0, hid: e.nr};
+  const r = document.querySelector(`input[name=level][value="${S.level}"]`); if (r) r.checked = true;
+  unmarkDone('step2');
+  showAreas(); render(); renderHist();
+  sayEl.textContent = loadedText(e);
+  announce(loadedText(e), null, $('#hist-msg'));
+}
+/* Kein Sudoku mehr geladen: Vorlesebereich leeren und ausblenden */
+function unloadGame() {
+  stopSpeech();
+  S = null;
+  try { localStorage.removeItem(KEY_GAME); } catch (x) {}
+  $('#reader-area').hidden = true; $('#btn-all').hidden = true; $('#btn-solved').hidden = true;
+  $('#step2').classList.remove('active', 'done');
+  sayEl.textContent = ''; $('#prog').textContent = ''; $('#meta').textContent = '';
+}
+/* Einen Eintrag nach Rückfrage endgültig löschen. Der Fokus geht auf den Löschen-Knopf der Zeile, die nachrückt. */
+function deleteEntry(e) {
+  if (!window.confirm(`Sudoku Nr. ${e.nr} aus der Historie löschen? Das lässt sich nicht rückgängig machen.`)) return;
+  const wasCur = curEntry() === e, shown = hist.length - 1 - hist.indexOf(e);  // Position in der Tabelle (neueste zuerst)
+  hist.splice(hist.indexOf(e), 1); saveHist();
+  if (wasCur) unloadGame();
+  renderHist();
+  announce(`Sudoku Nr. ${e.nr} aus der Historie gelöscht.` + (wasCur ? ' Es ist kein Sudoku mehr geladen.' : ''), null, $('#hist-msg'));
+  const dels = document.querySelectorAll('#hist-table button[data-act="del"]');
+  (dels[Math.min(shown, dels.length - 1)] || $('#btn-export')).focus();
+}
+$('#btn-solved').addEventListener('click', () => { const e = curEntry(); if (e) setSolved(e, !e.sol, sayEl); });
+$('#hist-table').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-nr]');
+  if (!b) return;
+  const e = hist.find(x => x.nr === +b.dataset.nr);
+  if (!e) return;
+  if (b.dataset.act === 'del') { deleteEntry(e); return; }
+  if (b.dataset.act === 'solve') setSolved(e, !e.sol, $('#hist-msg'));
+  else if (curEntry() === e) announce(`Sudoku Nr. ${e.nr} ist bereits geladen.`, null, $('#hist-msg'));
+  else loadEntry(e);
+  // Die Tabelle wurde neu aufgebaut: Fokus zurück auf denselben Knopf derselben Zeile
+  const again = $(`#hist-table button[data-nr="${e.nr}"][data-act="${b.dataset.act}"]`);
+  if (again) again.focus();
+});
+/* Export als CSV: Semikolon und UTF-8 mit BOM, damit Excel die Datei direkt richtig öffnet */
+$('#btn-export').addEventListener('click', () => {
+  if (!hist.length) { announce('Die Historie ist noch leer.', null, $('#hist-msg')); return; }
+  const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  const when = iso => { if (!iso) return ''; const d = new Date(iso); return `${dateDE(d)} ${timeDE(d)}:${two(d.getSeconds())}`; };
+  const lines = [['Nr', 'Schwierigkeit', 'Vorgaben', 'Erzeugt', 'Gelöst', 'Herkunft', 'Rätsel'].map(q).join(';')];
+  for (const e of hist) lines.push([e.nr, LEVELS[e.level] ? LEVELS[e.level].name : e.level, e.clues, when(e.gen), when(e.sol), e.base, e.puzzle].map(q).join(';'));
+  const now = new Date();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], {type: 'text/csv;charset=utf-8'}));
+  a.download = `sudoku-historie-${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  announce(`Historie mit ${hist.length} ${hist.length === 1 ? 'Eintrag' : 'Einträgen'} als CSV-Datei exportiert.`, null, $('#hist-msg'));
+});
+
 function saveGame() { if (S) store.set(KEY_GAME, S); }
 
 /* ---------- Brett ---------- */
@@ -3594,7 +3746,7 @@ for (let b = 0; b < 9; b++) {
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'blk';
   btn.innerHTML = '<span aria-hidden="true"></span>'.repeat(9);
-  btn.addEventListener('click', () => { if (S.cur === b && S.stage === 1) sayPositions(b); else sayNumbers(b); });
+  btn.addEventListener('click', () => activateBlock(b));
   boardEl.appendChild(btn); blkEls.push(btn);
 }
 
@@ -3623,7 +3775,7 @@ function numbersText(b) {
 // Stufe 2: wo die Zahlen genau stehen
 function positionsText(b) {
   const {given, rev} = blockData(b);
-  let t = `Positionen im ${BLOCK_NAMES[b]}: `;
+  let t = 'Positionen: ';  // das Feld wurde direkt davor mit seinen Zahlen genannt
   t += given.length ? cap(given.map(x => `${posName(x.k)} ${x.d}`).join(', ')) + '.' : 'keine vorgegebenen Zahlen.';
   if (rev.length) t += ` Aufgedeckt: ${rev.map(x => `${posName(x.k)} ${x.d}`).join(', ')}.`;
   return t;
@@ -3645,36 +3797,32 @@ function render() {
     blkEls[b].setAttribute('aria-current', b === S.cur ? 'true' : 'false');
   }
   const L = LEVELS[S.level];
-  $('#meta').textContent = `${L.name}: ${S.clues} Zahlen vorgegeben, ${81 - S.clues} Kästchen leer.` + (S.base ? ` Beruht auf ${S.base}, neu umgestellt.` : '');
-  $('#prog').textContent = S.stage === 0 ? 'Bereit. Mit Start beginnen.' : `Feld ${S.cur + 1} von 9, ${S.stage === 1 ? 'Zahlen' : 'Positionen'}`;
-  $('#area3').classList.toggle('started', S.stage > 0);
-  $('#btn-start').classList.toggle('start', S.stage === 0);
-  $('#step3').classList.add('active');
-  $('#next-label').textContent = S.stage === 0 ? `Weiter: ${BLOCK_NAMES[S.cur]}` : S.stage === 1 ? `Weiter: Positionen im ${BLOCK_NAMES[S.cur]}` : (S.cur < 8 ? `Weiter: ${BLOCK_NAMES[S.cur + 1]}` : 'Weiter: Ende');
+  $('#meta').textContent = S.base ? `Beruht auf ${S.base}, neu umgestellt.` : '';
+  $('#prog').textContent = S.stage === 0 ? 'Bereit. Enter liest das erste Feld.' : `Feld ${S.cur + 1} von 9, ${S.stage === 1 ? 'Zahlen' : 'Positionen'}`;
+  $('#step2').classList.add('active');
   saveGame();
 }
 
 function showAreas() {
-  $('#area3').hidden = false; $('#empty3').hidden = true;
+  $('#reader-area').hidden = false; $('#btn-all').hidden = false; $('#btn-solved').hidden = false;
 }
 
 /* ---------- Vorlesen ---------- */
 function sayNumbers(b) {
-  if (b === 8 && blockEmpty(8)) markDone('step3');
+  if (b === 8 && blockEmpty(8)) markDone('step2');
   S.cur = b;
   // Leeres Feld: es gibt keine Positionen, also gleich weiter zum nächsten Feld
   S.stage = blockEmpty(b) ? 2 : 1;
   render(); announce(numbersText(b) + (b === 8 && blockEmpty(8) ? ' ' + FINISH : ''));
 }
 function sayPositions(b) {
-  if (b === 8) markDone('step3');
+  if (b === 8) markDone('step2');
   S.cur = b; S.stage = 2;
   render(); announce(positionsText(b) + (b === 8 ? ' ' + FINISH : ''));
 }
 const FINISH = 'Das war das letzte Feld. Alle Zahlen sind vorgelesen. Viel Spaß beim Lösen!';
-function introText() {
-  return `Das Sudoku hat ${S.clues} vorgegebene Zahlen. Ich gehe die 9 Felder von oben links bis unten rechts durch. Zu jedem Feld nenne ich zuerst nur die Zahlen. Mit „Weiter“ hörst du danach, wo sie genau stehen, und mit dem nächsten „Weiter“ kommt das nächste Feld.`;
-}
+// Die Bedienung steht als kurze Tastenliste oben unter „Bedienung und Tastenkürzel“ und wird nicht angesagt
+function introText() { return `Das Sudoku hat ${S.clues} vorgegebene Zahlen.`; }
 function readAll() {
   const parts = [{text: introText()}], texts = [introText()];
   for (let b = 0; b < 9; b++) {
@@ -3687,10 +3835,10 @@ function readAll() {
       texts.push(p);
     }
   }
-  parts.push({text: 'Ende. Alle 9 Felder sind vorgelesen. Viel Spaß beim Lösen!', onstart: () => { markDone('step3'); sayEl.textContent = 'Alle 9 Felder sind vorgelesen. Viel Spaß beim Lösen!'; }});
+  parts.push({text: 'Ende. Alle 9 Felder sind vorgelesen. Viel Spaß beim Lösen!', onstart: () => { markDone('step2'); sayEl.textContent = 'Alle 9 Felder sind vorgelesen. Viel Spaß beim Lösen!'; }});
   texts.push('Ende. Viel Spaß beim Lösen!');
   liveSet(sayEl, texts.join(' '));
-  if (!hasTTS || !settings.speech) markDone('step3');
+  if (!ttsOn()) markDone('step2');
   speak(parts);
 }
 /* Gelber Haken nur, wenn ein Schritt in dieser Sitzung erfolgreich ausgeführt wurde */
@@ -3702,101 +3850,72 @@ function forward() {
   else if (S.cur < 8) sayNumbers(S.cur + 1);
   else announce('Das war das letzte Feld. Mit „Alle Felder vorlesen“ hörst du alles noch einmal am Stück. Viel Spaß beim Lösen!');
 }
-function back() {
-  if (S.cur === 0) { announce('Das ist schon das erste Feld. ' + numbersText(0)); S.stage = blockEmpty(0) ? 2 : 1; render(); return; }
-  sayNumbers(S.cur - 1);
+/* Ein Feld auslösen (Eingabe, Leertaste, Klick, Doppeltippen): liest ab diesem Feld weiter,
+   also erst die Zahlen, dann die Positionen, dann das nächste Feld. Der Fokus geht mit. */
+function activateBlock(b) {
+  if (S.cur !== b || S.stage === 0) sayNumbers(b); else forward();
+  blkEls[S.cur].focus();
+}
+/* Pfeiltasten auf einem Feld: zum Nachbarfeld im 3×3-Raster, am Rand geht es nicht weiter */
+const EDGES = {'0,-1': 'Linker Rand.', '0,1': 'Rechter Rand.', '-1,0': 'Oberer Rand.', '1,0': 'Unterer Rand.'};
+function move(from, dr, dc) {
+  const r = ((from / 3) | 0) + dr, c = from % 3 + dc;
+  if (r < 0 || r > 2 || c < 0 || c > 2) { announce(`${EDGES[dr + ',' + dc]} ${BLOCK_NAMES[from]}.`); return; }
+  blkEls[r * 3 + c].focus();
+  sayNumbers(r * 3 + c);
 }
 function repeat() {
-  if (S.stage === 0) announce('Noch nicht gestartet. Drücke Pfeil rechts oder den Start-Knopf, um mit dem ersten Feld zu beginnen.');
+  if (S.stage === 0) announce('Noch nicht gestartet. Enter liest das erste Feld.');
   else if (S.stage === 1) sayNumbers(S.cur); else sayPositions(S.cur);
 }
-/* Start: liest das erste Feld und setzt den Fokus in den Vorlesebereich */
-function startReading() {
-  area3.focus();
-  sayNumbers(0);
-}
-$('#btn-start').addEventListener('click', startReading);
-function stopReading() { stopSpeech(); liveSet(sayEl, 'Vorlesen gestoppt.'); }
-$('#btn-prev').addEventListener('click', back);
-$('#btn-next').addEventListener('click', forward);
-$('#btn-again').addEventListener('click', repeat);
 $('#btn-all').addEventListener('click', readAll);
-$('#btn-stop').addEventListener('click', stopReading);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dlg').open) stopSpeech(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') stopSpeech(); });
 
-/* Rücktaste: einen Menüpunkt zurück (Schritt 3 → 2 → 1, Einstellungen schließen) */
+/* Rücktaste: Historie, Einstellungen und Bedienung zuklappen, sonst zurück zur Wahl der Schwierigkeit */
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Backspace' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || $('#dlg').open) return;
+  if (e.key !== 'Backspace' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
   const a = document.activeElement;
   if (a && (a.isContentEditable || (a.tagName === 'INPUT' && /^(text|search|email|number|password|tel|url)$/i.test(a.type)) || a.tagName === 'TEXTAREA')) return;
   e.preventDefault();
-  const inStep = id => a && $('#' + id).contains(a);
-  const settings = $('#settings');
-  if (settings.contains(a)) {
-    settings.open = false;
-    $('#btn-settings').focus();
-    announce('Einstellungen geschlossen.');
-  } else if (inStep('step3')) {
-    btnNew.focus();
-    announce('Zurück zu Schritt 2: Sudoku erzeugen. Eingabe erzeugt ein neues Sudoku, Rücktaste führt zu Schritt 1.', null, $('#meta'));
-  } else if (inStep('step2')) {
-    const r = document.querySelector('input[name=level]:checked');
-    r.focus();  // der Fokus-Ansager liest Schritt 1 und die gewählte Stufe vor
-  } else if (inStep('step1')) {
-    $('#btn-home').focus();
-    announce('Zurück zum Startpunkt: Neues Sudoku. Eingabe führt zur Schwierigkeit.', null, $('#meta'));
-  } else {
-    $('#btn-home').focus();
-    announce('Startpunkt: Neues Sudoku. Eingabe führt zur Schwierigkeit.', null, $('#meta'));
+  const folded = [$('#history'), $('#settings'), $('#help')].find(d => d.contains(a));
+  if (folded) {
+    folded.open = false;
+    folded.querySelector('summary').focus();
+  } else if (!(a && $('#step1').contains(a))) {
+    document.querySelector('input[name=level]:checked').focus();  // der Fokus-Ansager liest die gewählte Stufe vor
   }
 });
 
-/* Startpunkt: führt zu Schritt 1 */
-/* Kurzwahl S: von überall ein neues Sudoku beginnen */
+/* Buchstaben-Kurzwahlen gelten nicht, während jemand tippt oder in einer Auswahlliste steht */
+const letterKeysOff = a => !!a && (a.isContentEditable || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /^(text|search|email|number|password|tel|url)$/i.test(a.type)));
+const plainKey = (e, k) => e.key.toLowerCase() === k && !(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.repeat);
+/* Kurzwahl S: von überall zur Wahl der Schwierigkeit springen. Das aktuelle Sudoku bleibt dabei erhalten. */
 document.addEventListener('keydown', e => {
-  if (e.key.toLowerCase() !== 's' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.repeat) return;
-  if ($('#dlg').open || generating) return;
-  const a = document.activeElement;
-  if (a && (a.isContentEditable || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && /^(text|search|email|number|password|tel|url)$/i.test(a.type)))) return;
+  if (!plainKey(e, 's') || generating || letterKeysOff(document.activeElement)) return;
   e.preventDefault();
-  const home = $('#btn-home');
-  home.focus();
-  home.click();
-});
-$('#btn-home').addEventListener('click', async () => {
-  // Ein vorhandenes Sudoku wird erst nach Bestätigung gelöscht
-  if (S) {
-    const ok = await ask('Neues Sudoku beginnen?', 'Das vorherige Sudoku wird dabei gelöscht. Falls du es noch nicht ganz auf dein Brett übertragen hast, wähle Abbrechen.', 'Neues Sudoku');
-    if (!ok) { announce('Abgebrochen. Das bisherige Sudoku bleibt.', null, $('#meta')); return; }
-    resetGame();
-  }
   document.querySelector('input[name=level]:checked').focus();  // Fokus-Ansage liest die Stufe vor
 });
-function resetGame() {
-  stopSpeech();
-  S = null;
-  try { localStorage.removeItem(KEY_GAME); } catch (e) {}
-  $('#area3').hidden = true; $('#empty3').hidden = false;
-  unmarkDone('step1', 'step2', 'step3'); $('#step3').classList.remove('active');
-  $('#meta').textContent = 'Noch kein Sudoku erzeugt.';
-  sayEl.textContent = ''; $('#prog').textContent = '';
-}
-
-/* Tastatur im Vorlesebereich: gilt, solange der Fokus in Schritt 3 liegt (oder nirgends) */
-const area3 = $('#area3');
-function shortcutsActive() {
-  if (!S || area3.hidden || $('#dlg').open) return false;
-  const a = document.activeElement;
-  return !a || a === document.body || a === $('#h3s') || area3.contains(a);
-}
+/* Kurzwahl N: von überall sofort ein neues Sudoku der gewählten Stufe erzeugen.
+   Das bisherige Sudoku steht in der Historie und lässt sich dort wieder laden. */
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !shortcutsActive()) return;
-  switch (e.key) {
-    case 'ArrowRight': forward(); break;
-    case 'ArrowLeft': back(); break;
-    case 'ArrowUp': repeat(); break;
-    case 'ArrowDown': readAll(); break;
-    case ' ': case 'Spacebar': stopReading(); break;
+  if (!plainKey(e, 'n') || generating || letterKeysOff(document.activeElement)) return;
+  e.preventDefault();
+  newGame();
+});
+/* Tastatur im Vorlesebereich. Tab geht der Reihe nach durch die Felder, Enter und Leertaste lösen ein Feld
+   wie jeden Knopf aus (weiter). Dazu kommen hier nur die Pfeiltasten (2D, auf einem Feld) sowie W und A. */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || !S) return;
+  const a = document.activeElement;
+  if (!$('#step2').contains(a)) return;
+  const b = blkEls.indexOf(a);
+  switch (e.key.length === 1 ? e.key.toLowerCase() : e.key) {
+    case 'ArrowRight': if (b < 0) return; move(b, 0, 1); break;
+    case 'ArrowLeft': if (b < 0) return; move(b, 0, -1); break;
+    case 'ArrowUp': if (b < 0) return; move(b, -1, 0); break;
+    case 'ArrowDown': if (b < 0) return; move(b, 1, 0); break;
+    case 'w': repeat(); break;
+    case 'a': readAll(); break;
     default: return;
   }
   e.preventDefault();
@@ -3811,19 +3930,20 @@ async function newGame() {
   generating = true;
   btnNew.disabled = true; btnNew.textContent = 'Wird erzeugt …';
   if (!L.bank) {
-    liveSet($('#meta'), `Erzeuge ein Sudoku, Schwierigkeit ${L.name}. Das kann einige Sekunden dauern.`);
     speak(`Erzeuge ein Sudoku, Schwierigkeit ${L.name}. Bitte warten.`);
     await new Promise(r => setTimeout(r, 80));
   }
   const p = await generate(levelKey);
   S = {level: levelKey, puzzle: p.puzzle, solution: p.solution, clues: p.clues, base: p.base || '', revealed: [], done: [], hintCell: -1, cur: 0, stage: 1};
+  addHist(new Date().toISOString());
+  $('#hist-msg').textContent = '';
   generating = false;
   btnNew.disabled = false; btnNew.textContent = 'Sudoku erzeugen';
-  showAreas(); render();
-  markDone('step1'); markDone('step2'); unmarkDone('step3');
-  const intro = `Neues Sudoku erzeugt, Schwierigkeit ${L.name}.` + (S.base ? ` Es beruht auf ${S.base}.` : '') + ` ${introText()} Tastatur: Pfeil rechts weiter, Pfeil links zurück, Pfeil nach oben wiederholt, Pfeil nach unten liest alle Felder, Leertaste stoppt, Rücktaste führt zurück, Taste S beginnt ein neues Sudoku. Der Fokus steht jetzt auf Start. Drücke Eingabe, um mit dem Feld oben links zu beginnen.`;
+  showAreas(); render(); renderHist();
+  markDone('step1'); unmarkDone('step2');
+  const intro = `Neues Sudoku erzeugt, Schwierigkeit ${L.name}.` + (S.base ? ` Es beruht auf ${S.base}.` : '') + ` ${introText()}`;
   S.stage = 0; render();
-  $('#btn-start').focus();
+  blkEls[0].focus();  // Enter liest von hier aus weiter
   announce(intro);
 }
 btnNew.addEventListener('click', newGame);
@@ -3841,8 +3961,8 @@ document.querySelectorAll('[data-bank]').forEach(el => {
 const levelText = r => { const l = r.closest('label'); return `${l.querySelector('b').textContent}. ${l.querySelector('small').textContent}`; };
 document.querySelectorAll('input[name=level]').forEach(r => {
   // Bei jeder Auswahl (Pfeiltasten, Klick) und beim Hineinspringen den Text vorlesen
-  r.addEventListener('change', () => { unmarkDone('step1'); if (r.checked) speak(`${levelText(r)} Eingabe zum Bestätigen.`); });
-  r.addEventListener('focus', () => { if (r.checked) speak(`Schwierigkeit wählen. Ausgewählt: ${levelText(r)} Pfeiltasten zum Wechseln, Eingabe zum Bestätigen.`); });
+  r.addEventListener('change', () => { unmarkDone('step1'); if (r.checked) speak(levelText(r)); });
+  r.addEventListener('focus', () => { if (r.checked) speak(`Schwierigkeit wählen. Ausgewählt: ${levelText(r)}`); });
 });
 document.querySelectorAll('input[name=level]').forEach(r => r.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -3851,37 +3971,10 @@ document.querySelectorAll('input[name=level]').forEach(r => r.addEventListener('
   markDone('step1');
   const name = LEVELS[r.value].name;
   btnNew.focus();
-  announce(`Schwierigkeit ${name} gewählt. Weiter mit Schritt 2: Sudoku erzeugen. Drücke Eingabe zum Erzeugen.`, null, $('#meta'));
+  speak(`Schwierigkeit ${name} gewählt. Eingabe erzeugt das Sudoku.`);
 }));
 
-/* ---------- Dialog ---------- */
-const dlg = $('#dlg');
-/* Im Dialog: Pfeiltasten wechseln zwischen den Knöpfen, Eingabe bestätigt den markierten Knopf */
-dlg.addEventListener('keydown', e => {
-  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
-  e.preventDefault();
-  const btns = [...dlg.querySelectorAll('.dlg-actions button')];
-  const cur = btns.indexOf(document.activeElement);
-  const dir = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
-  const next = btns[cur < 0 ? 0 : (cur + dir + btns.length) % btns.length];
-  next.focus();
-  speak(`${next.textContent}. Eingabe zum Bestätigen.`);
-});
-function ask(title, text, yesLabel) {
-  if (typeof dlg.showModal !== 'function') return Promise.resolve(true);
-  $('#dlg-title').textContent = title; $('#dlg-text').textContent = text; $('#dlg-yes').textContent = yesLabel;
-  const prev = document.activeElement;
-  dlg.returnValue = ''; dlg.showModal();
-  speak(`${title} ${text} Auswahl mit Pfeiltasten, bestätigen mit Eingabe. Markiert ist: Abbrechen.`);
-  return new Promise(res => dlg.addEventListener('close', () => { if (prev && prev.focus) prev.focus(); res(dlg.returnValue === 'yes'); }, {once: true}));
-}
-
 /* ---------- Einstellungen ---------- */
-$('#btn-settings').addEventListener('click', () => {
-  const d = $('#settings'); d.open = true;
-  d.scrollIntoView({block: 'start'});
-  d.querySelector('summary').focus();
-});
 const voiceSel = $('#set-voice'), rateIn = $('#set-rate'), rateOut = $('#rate-out');
 const fmt = v => String(v).replace('.', ',');
 function populateVoices() {
@@ -3892,11 +3985,17 @@ function populateVoices() {
   list.forEach(v => voiceSel.add(new Option(`${v.name} (${v.lang})`, v.voiceURI)));
   voiceSel.value = list.some(v => v.voiceURI === settings.voice) ? settings.voice : '';
 }
+/* Stimme, Tempo, Test und der Hinweis auf Esc gehören zur eingebauten Stimme und sind ohne sie abgeschaltet */
+function syncSpeechUI() {
+  const on = ttsOn();
+  [voiceSel, rateIn, $('#btn-test')].forEach(el => { el.disabled = !on; });
+  document.querySelectorAll('.tts-only').forEach(el => { el.hidden = !on; });
+}
 for (const [k, sel] of [['speech', '#set-speech'], ['count', '#set-count']]) {
   const el = $(sel); el.checked = !!settings[k];
   el.addEventListener('change', () => {
     settings[k] = el.checked; saveSettings();
-    if (k === 'speech' && !el.checked) stopSpeech();
+    if (k === 'speech') { if (!el.checked) stopSpeech(); syncSpeechUI(); }
     render();
     speak(`${el.closest('label').querySelector('.lbl').textContent} ${el.checked ? 'an' : 'aus'}.`);
   });
@@ -3906,27 +4005,27 @@ rateIn.addEventListener('input', () => { rateOut.textContent = fmt(rateIn.value)
 rateIn.addEventListener('change', () => { settings.rate = +rateIn.value; saveSettings(); speak(`Tempo ${fmt(settings.rate)}. Feld oben links: obere Reihe Mitte 4.`); });
 voiceSel.addEventListener('change', () => { settings.voice = voiceSel.value; saveSettings(); speak('Feld oben links: obere Reihe Mitte 4, mittlere Reihe rechts 8.'); });
 $('#btn-test').addEventListener('click', () => {
-  if (!settings.speech) { liveSet(sayEl, 'Die eingebaute Sprachausgabe ist ausgeschaltet.'); return; }
-  speak([{text: 'Feld oben links, 3 Zahlen: 2, 4 und 8.'}, {text: 'Positionen im Feld oben links: Obere Reihe Mitte 4, mittlere Reihe rechts 8, untere Reihe links 2.'}]);
+  speak([{text: 'Feld oben links, 3 Zahlen: 2, 4 und 8.'}, {text: 'Positionen: Obere Reihe Mitte 4, mittlere Reihe rechts 8, untere Reihe links 2.'}]);
 });
 if (hasTTS) {
   populateVoices();
   if ('onvoiceschanged' in window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
 } else {
-  ['#set-speech', '#set-voice', '#set-rate', '#btn-test'].forEach(s => { $(s).disabled = true; });
+  $('#set-speech').disabled = true;
   $('#set-speech').checked = false; $('#speech-warn').hidden = false;
 }
+syncSpeechUI();
 
 /* ---------- Start ---------- */
 const saved = store.get(KEY_GAME);
 if (saved && Array.isArray(saved.puzzle) && saved.puzzle.length === 81 && LEVELS[saved.level]) {
   S = Object.assign({revealed: [], done: [], hintCell: -1, cur: 0, stage: 1, base: ''}, saved);
   const r = document.querySelector(`input[name=level][value="${S.level}"]`); if (r) r.checked = true;
+  if (!curEntry()) addHist(null);  // Spielstand aus der Zeit vor der Historie: Erzeugungszeit unbekannt
   showAreas(); render();
-  sayEl.textContent = `Dein letztes Sudoku (${LEVELS[S.level].name}) ist geladen. Wähle ein Feld oder „Alle Felder vorlesen“.`;
+  sayEl.textContent = `${loadedText(curEntry())} Wähle ein Feld oder „Alle Felder vorlesen“.`;
 }
-// Standard-Startpunkt beim Öffnen: „Neues Sudoku“
-$('#btn-home').focus();
+renderHist();
 })();
 </script>
 </body>
