@@ -13,8 +13,7 @@ Everything runs locally in one HTML file; no network access is needed.
 
 | Level    | Sudoku Explainer rating | Source |
 |----------|------------------------|--------|
-| Leicht   | –                      | generated in the browser, singles only (about 38 clues) |
-| Mittel   | –                      | generated in the browser, singles only (about 31 clues) |
+| Zu Leicht | –                     | generated in the browser, singles only (about 31 clues) |
 | Schwer   | 2.6 – 4.4              | pre-generated and rated bank |
 | Experte  | 4.5 – 8.9              | pre-generated and rated bank |
 | Meister  | 9.0 – 11.3             | forum ranking list of the hardest sudokus (ph2010), named classics below 11.4, new finds |

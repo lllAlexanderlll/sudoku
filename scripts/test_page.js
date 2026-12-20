@@ -29,7 +29,7 @@ const fail = msg => { failures++; console.log('FAIL ' + msg); };
 
   const texts = await page.$$eval('label.level', ls => ls.map(l => l.textContent));
   console.log('levels:\n  ' + texts.join('\n  '));
-  if (texts.length !== 6) fail('expected 6 levels');
+  if (texts.length !== 5) fail('expected 5 levels');
 
   async function generateOnce(level) {
     await page.check(`input[name=level][value=${level}]`);
@@ -38,7 +38,7 @@ const fail = msg => { failures++; console.log('FAIL ' + msg); };
     return page.evaluate(() => JSON.parse(localStorage.getItem('sudoku-ansage-game-v2')));
   }
 
-  for (const level of ['leicht', 'mittel']) {
+  for (const level of ['leicht']) {
     const S = await generateOnce(level);
     const [row] = tool(['check'], [toStr(S.puzzle)]);
     if (S.level !== level || row[1] !== '1') fail(`${level}: not unique`);

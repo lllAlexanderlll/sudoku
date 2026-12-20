@@ -76,6 +76,7 @@ main{max-width:76rem;margin:0 auto;padding:.75rem 1rem 2.5rem;display:grid;gap:1
 @media (min-width:700px){.step{padding:1.4rem 1.5rem 1.5rem}}
 .step h2{font-size:1.25rem;margin:0 0 .9rem;line-height:1.25;display:flex;gap:.7rem;align-items:center}
 .n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:2.1rem;height:2.1rem;border-radius:50%;border:2px solid var(--ink);font-size:1rem}
+.step .sub{color:var(--muted);font-size:.92rem;margin:-.3rem 0 .9rem}
 .step.active .n{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 .step.done .n{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
 .step.done .n .num{display:none}
@@ -230,15 +231,15 @@ input[type=range]{accent-color:var(--ink)}
   </div>
   <section class="step active" id="step1" aria-labelledby="h1s">
     <h2 id="h1s"><span class="n" aria-hidden="true"><span class="num">1</span><span class="chk">✓</span></span>Schwierigkeit wählen</h2>
+    <p class="sub">Die Bewertung misst den schwersten Lösungsschritt. Bis etwa 8 steht jede Zahl für eine Technik, darüber wächst der Aufwand mit jeder Zehntelstelle stark. 11,9 ist der höchste bekannte Wert.</p>
     <fieldset>
       <legend class="sr-only">Schwierigkeit</legend>
       <div class="levels">
-        <label class="level"><input type="radio" name="level" value="leicht"><span><b>Leicht</b><small>Etwa 38 Zahlen. Nur einfache Schritte nötig. <span data-solved="leicht"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="mittel"><span><b>Mittel</b><small>Etwa 31 Zahlen. Nur einfache Schritte, aber weniger Hilfe. <span data-solved="mittel"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="schwer"><span><b>Schwer</b><small><span data-range="schwer"></span> Braucht Techniken wie Blockaden, Paare, Drillinge, X-Wing und XY-Wing. <span data-bank="schwer"></span> <span data-solved="schwer"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="experte"><span><b>Experte</b><small><span data-range="experte"></span> Braucht fortgeschrittene Techniken wie Swordfish, Unique Rectangles, Ketten und Forcing Chains. <span data-bank="experte"></span> <span data-solved="experte"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="meister"><span><b>Meister</b><small><span data-range="meister"></span> Aus der Rangliste der schwersten Sudokus. Braucht verschachtelte Ketten. <span data-bank="meister"></span> <span data-solved="meister"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="extrem" checked><span><b>Extrem</b><small><span data-range="extrem"></span> Die schwersten bekannten Sudokus der Welt. <span data-bank="extrem"></span> <span data-solved="extrem"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
+        <label class="level"><input type="radio" name="level" value="leicht"><span><b>Zu Leicht</b><small>Etwa 31 Zahlen, im Browser erzeugt. Nur einfache Schritte nötig. <span data-solved="leicht"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="schwer"><span><b>Schwer</b><small><span data-range="schwer"></span> Braucht Techniken wie Blockaden, Paare, Drillinge, X-Wing und XY-Wing. <span data-bank="schwer"></span> <span data-solved="schwer"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="experte"><span><b>Experte</b><small><span data-range="experte"></span> Braucht fortgeschrittene Techniken wie Swordfish, Unique Rectangles, Ketten und Forcing Chains. <span data-bank="experte"></span> <span data-solved="experte"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="meister"><span><b>Meister</b><small><span data-range="meister"></span> Aus der Rangliste der schwersten Sudokus. Braucht verschachtelte Ketten. <span data-bank="meister"></span> <span data-solved="meister"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="extrem" checked><span><b>Extrem</b><small><span data-range="extrem"></span> Die schwersten bekannten Sudokus der Welt. <span data-bank="extrem"></span> <span data-solved="extrem"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
       </div>
     </fieldset>
     <p class="hint">Kurzwahl überall: Taste S springt zur Schwierigkeit.</p>
@@ -321,7 +322,7 @@ function solve(grid, limit, randomize) {
   return {count, solution};
 }
 
-/* Logischer Löser für Leicht und Mittel: nur Einzelne (nackte und versteckte) */
+/* Logischer Löser für die Stufe „Zu Leicht“: nur Einzelne (nackte und versteckte) */
 function logicSolve(grid) {
   const a = grid.slice(), cand = new Int32Array(81);
   for (let i = 0; i < 81; i++) if (!a[i]) cand[i] = candMask(a, i);
@@ -3522,14 +3523,13 @@ function transform(g) {
 }
 
 const LEVELS = {
-  leicht:  {name: 'Leicht',  target: 38},
-  mittel:  {name: 'Mittel',  target: 31},
+  leicht:  {name: 'Zu Leicht', target: 31},
   schwer:  {name: 'Schwer',  bank: true},
   experte: {name: 'Experte', bank: true},
   meister: {name: 'Meister', bank: true},
   extrem:  {name: 'Extrem',  bank: true}
 };
-/* Leicht und Mittel: im Browser erzeugt, nur mit einfachen Schritten lösbar */
+/* Zu Leicht: im Browser erzeugt, nur mit einfachen Schritten lösbar */
 function carve(L) {
   const full = solve(new Array(81).fill(0), 1, true).solution;
   const puzzle = full.slice();
@@ -3606,6 +3606,7 @@ let S = null, generating = false;
 const KEY_HIST = 'sudoku-ansage-historie-v1';
 let hist = store.get(KEY_HIST);
 if (!Array.isArray(hist)) hist = [];
+hist.forEach(e => { if (e.level === 'mittel') e.level = 'leicht'; });  // frühere Stufe Mittel
 const saveHist = () => store.set(KEY_HIST, hist);
 const two = n => String(n).padStart(2, '0');
 const dateDE = d => `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
@@ -3640,10 +3641,10 @@ function renderHist() {
   $('#cur-sub').textContent = cur ? `${cur.clues} Zahlen vorgegeben. Erzeugt ${cur.gen ? whenText(cur.gen) : 'zu unbekannter Zeit'}. ${solvedText}`
     : 'Schwierigkeit wählen, dann „Sudoku erzeugen“ oder die Taste N drücken.';
   $('#btn-solved').setAttribute('aria-pressed', cur && cur.sol ? 'true' : 'false');
-  // Abschluss der Stufenbeschreibungen: wie viele der erzeugten Sudokus dieser Stufe gelöst sind
+  // Abschluss der Stufenbeschreibungen: gelöste Sudokus laut Historie von allen verfügbaren der Stufe
   document.querySelectorAll('[data-solved]').forEach(el => {
-    const mine = hist.filter(e => e.level === el.dataset.solved);
-    el.textContent = mine.length ? `${mine.filter(e => e.sol).length} von ${mine.length} gelöst.` : '';
+    const lv = el.dataset.solved, done = hist.filter(e => e.level === lv && e.sol).length;
+    el.textContent = `${done} von ${LEVELS[lv].bank ? bankEntries(lv).length : 'unendlich vielen'} gelöst.`;
   });
   // Tabelle, neueste zuerst
   const solved = hist.filter(e => e.sol).length;
@@ -4018,6 +4019,7 @@ syncSpeechUI();
 
 /* ---------- Start ---------- */
 const saved = store.get(KEY_GAME);
+if (saved && saved.level === 'mittel') saved.level = 'leicht';  // frühere Stufe Mittel
 if (saved && Array.isArray(saved.puzzle) && saved.puzzle.length === 81 && LEVELS[saved.level]) {
   S = Object.assign({revealed: [], done: [], hintCell: -1, cur: 0, stage: 1, base: ''}, saved);
   const r = document.querySelector(`input[name=level][value="${S.level}"]`); if (r) r.checked = true;
