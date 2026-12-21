@@ -191,6 +191,7 @@ input[type=range]{accent-color:var(--ink)}
     <details id="history">
       <summary>Historie</summary>
       <p class="desc" id="hist-count"></p>
+      <p class="desc" id="hist-sync"></p>
       <p class="desc" id="hist-msg" role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="field"><button type="button" class="btn" id="btn-export">Historie als CSV-Datei exportieren</button></div>
       <table id="hist-table">
@@ -236,10 +237,10 @@ input[type=range]{accent-color:var(--ink)}
       <legend class="sr-only">Schwierigkeit</legend>
       <div class="levels">
         <label class="level"><input type="radio" name="level" value="leicht"><span><b>Zu Leicht</b><small>Etwa 31 Zahlen, im Browser erzeugt. Nur einfache Schritte nötig. <span data-solved="leicht"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="schwer"><span><b>Schwer</b><small><span data-range="schwer"></span> Braucht Techniken wie Blockaden, Paare, Drillinge, X-Wing und XY-Wing. <span data-bank="schwer"></span> <span data-solved="schwer"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="experte"><span><b>Experte</b><small><span data-range="experte"></span> Braucht fortgeschrittene Techniken wie Swordfish, Unique Rectangles, Ketten und Forcing Chains. <span data-bank="experte"></span> <span data-solved="experte"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="meister"><span><b>Meister</b><small><span data-range="meister"></span> Aus der Rangliste der schwersten Sudokus. Braucht verschachtelte Ketten. <span data-bank="meister"></span> <span data-solved="meister"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="extrem" checked><span><b>Extrem</b><small><span data-range="extrem"></span> Die schwersten bekannten Sudokus der Welt. <span data-bank="extrem"></span> <span data-solved="extrem"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
+        <label class="level"><input type="radio" name="level" value="schwer"><span><b>Schwer</b><small><span data-range="schwer"></span> Braucht Techniken wie Blockaden, Paare, Drillinge, X-Wing und XY-Wing. <span data-solved="schwer"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="experte"><span><b>Experte</b><small><span data-range="experte"></span> Braucht fortgeschrittene Techniken wie Swordfish, Unique Rectangles, Ketten und Forcing Chains. <span data-solved="experte"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="meister"><span><b>Meister</b><small><span data-range="meister"></span> Aus der Rangliste der schwersten Sudokus. Braucht verschachtelte Ketten. <span data-solved="meister"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="extrem" checked><span><b>Extrem</b><small><span data-range="extrem"></span> Die schwersten bekannten Sudokus der Welt. <span data-solved="extrem"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
       </div>
     </fieldset>
     <p class="hint">Kurzwahl überall: Taste S springt zur Schwierigkeit.</p>
@@ -3602,18 +3603,101 @@ let S = null, generating = false;
 
 /* ---------- Historie ----------
    Jedes erzeugte Sudoku bekommt einen Eintrag mit Zeitstempel, „Gelöst“ stempelt ebenfalls mit Datum und Zeit.
-   Eintrag: {nr, level, clues, base, puzzle (81 Zeichen), gen (ISO-Zeit oder null), sol (ISO-Zeit oder null)} */
+   Eintrag: {id, nr, level, clues, base, puzzle (81 Zeichen), gen (ISO-Zeit oder null), sol (ISO-Zeit oder null)} */
 const KEY_HIST = 'sudoku-ansage-historie-v1';
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 let hist = store.get(KEY_HIST);
 if (!Array.isArray(hist)) hist = [];
 hist.forEach(e => { if (e.level === 'mittel') e.level = 'leicht'; });  // frühere Stufe Mittel
-const saveHist = () => store.set(KEY_HIST, hist);
+if (hist.some(e => !e.id)) {  // Einträge aus der Zeit, als die Nummer das einzige Kennzeichen war
+  hist.forEach(e => { if (!e.id) e.id = newId(); });
+  store.set(KEY_HIST, hist);
+}
+// op: dieselbe Änderung für den Server
+function saveHist(op) { store.set(KEY_HIST, hist); if (op) pushOp(op); }
+
+/* ---------- Historie auf dem Server ----------
+   Liegt neben der Seite das Skript historie.php (Ordner server/), gehört die Historie zum angemeldeten Benutzer
+   und liegt dort als Datei. Der Browser behält eine Kopie. Änderungen, die den Server nicht erreicht haben,
+   überträgt er beim nächsten Kontakt. Ohne das Skript (auch bei file://) bleibt alles im Browser.
+   Änderungen: {op: 'add', entry}, {op: 'solve', id, sol}, {op: 'del', id} */
+const API = 'historie.php', KEY_OPS = 'sudoku-ansage-historie-ops-v1', KEY_USER = 'sudoku-ansage-historie-nutzer-v1';
+let ops = store.get(KEY_OPS);
+if (!Array.isArray(ops)) ops = [];
+let noServer = !/^https?:$/.test(location.protocol), syncBusy = false, syncAgain = false;
+const syncNote = text => { $('#hist-sync').textContent = text; };
+function pushOp(op) {
+  if (noServer) return;
+  ops.push(op); store.set(KEY_OPS, ops);
+  sync();
+}
+function applyOp(op) {
+  const i = hist.findIndex(e => e.id === (op.op === 'add' ? op.entry.id : op.id));
+  if (op.op === 'add') { if (i < 0) hist.push(op.entry); }
+  else if (i >= 0) { if (op.op === 'del') hist.splice(i, 1); else hist[i].sol = op.sol; }
+}
+/* Den Stand des Servers übernehmen. Noch nicht übertragene Änderungen bleiben sichtbar. */
+function adopt(data) {
+  const before = JSON.stringify(hist);
+  const a = document.activeElement, act = a && a.closest('#hist-table') ? a.dataset.act : null;
+  const focused = act ? hist.find(e => e.nr === +a.dataset.nr) : null;
+  hist = data.entries.filter(e => e && typeof e.id === 'string' && LEVELS[e.level]);
+  ops.forEach(applyOp);
+  store.set(KEY_SEQ, data.seq);
+  if (JSON.stringify(hist) === before) return;
+  store.set(KEY_HIST, hist);
+  if (S && !curEntry()) unloadGame();  // das geladene Sudoku wurde auf einem anderen Gerät gelöscht
+  renderHist();
+  // Die Tabelle wurde neu aufgebaut: Fokus zurück auf denselben Knopf derselben Zeile
+  if (focused) {
+    const e = hist.find(x => x.id === focused.id);
+    ((e && $(`#hist-table button[data-nr="${e.nr}"][data-act="${act}"]`)) || $('#btn-export')).focus();
+  }
+}
+async function sync() {
+  if (noServer) return;
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true;
+  try {
+    do {
+      syncAgain = false;
+      const user = store.get(KEY_USER);
+      // Erster Kontakt: die bisher nur in diesem Browser gespeicherte Historie hochladen
+      if (!user) ops = [];
+      const sent = user ? ops.slice() : hist.map(e => ({op: 'add', entry: e}));
+      const body = sent.length ? JSON.stringify(user ? {user, ops: sent} : {ops: sent}) : null;
+      const res = await fetch(API, body
+        ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body, cache: 'no-store', keepalive: body.length < 60000}
+        : {cache: 'no-store'});
+      if (!user && [404, 405, 501].includes(res.status)) {  // kein Skript auf diesem Server
+        noServer = true; ops = []; store.set(KEY_OPS, ops);
+        break;
+      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || typeof data.user !== 'string' || !Array.isArray(data.entries)) throw new Error('Antwort');
+      if (user && data.user !== user) ops = [];  // anderer Benutzer angemeldet: dessen Historie gilt
+      else if (user) ops = ops.slice(sent.length);
+      store.set(KEY_OPS, ops); store.set(KEY_USER, data.user);
+      adopt(data);
+      syncNote(`Gespeichert auf dem Server für den Benutzer „${data.user}“.`);
+      if (ops.length) syncAgain = true;
+    } while (syncAgain);
+  } catch (e) {
+    syncNote('Server nicht erreichbar. Änderungen bleiben in diesem Browser und werden später übertragen.');
+  }
+  syncBusy = false;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+window.addEventListener('online', () => sync());
+$('#history').addEventListener('toggle', () => { if ($('#history').open) sync(); });
+
 const two = n => String(n).padStart(2, '0');
 const dateDE = d => `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
 const timeDE = d => `${two(d.getHours())}:${two(d.getMinutes())}`;
 const whenCell = iso => { const d = new Date(iso); return `${dateDE(d)}, ${timeDE(d)} Uhr`; };
 const whenText = iso => { const d = new Date(iso); return `am ${dateDE(d)} um ${timeDE(d)} Uhr`; };
-const curEntry = () => S ? hist.find(e => e.nr === S.hid) || null : null;
+const curEntry = () => S ? hist.find(e => e.id === S.hid) || null : null;
 /* Fortlaufende Nummer: auch nach dem Löschen wird keine Nummer ein zweites Mal vergeben */
 const KEY_SEQ = 'sudoku-ansage-historie-nr-v1';
 function nextNr() {
@@ -3622,15 +3706,16 @@ function nextNr() {
   return nr;
 }
 function addHist(gen) {
-  const e = {nr: nextNr(), level: S.level, clues: S.clues, base: S.base,
+  const e = {id: newId(), nr: nextNr(), level: S.level, clues: S.clues, base: S.base,
     puzzle: S.puzzle.map(v => v || '.').join(''), gen, sol: null};
-  hist.push(e); saveHist();
-  S.hid = e.nr;
+  hist.push(e);
+  S.hid = e.id;
+  saveHist({op: 'add', entry: e});
   return e;
 }
 function setSolved(e, solved, el) {
   e.sol = solved ? new Date().toISOString() : null;
-  saveHist(); renderHist();
+  saveHist({op: 'solve', id: e.id, sol: e.sol}); renderHist();
   announce(solved ? `Sudoku Nr. ${e.nr} als gelöst markiert ${whenText(e.sol)}.` : `Sudoku Nr. ${e.nr} als ungelöst markiert.`, null, el);
 }
 function renderHist() {
@@ -3681,7 +3766,7 @@ const loadedText = e => `Sudoku Nr. ${e.nr}, ${LEVELS[e.level].name}, ${e.gen ? 
 function loadEntry(e) {
   stopSpeech();
   const puzzle = parseGrid(e.puzzle);
-  S = {level: e.level, puzzle, solution: solve(puzzle, 1, false).solution, clues: e.clues, base: e.base || '', revealed: [], done: [], hintCell: -1, cur: 0, stage: 0, hid: e.nr};
+  S = {level: e.level, puzzle, solution: solve(puzzle, 1, false).solution, clues: e.clues, base: e.base || '', revealed: [], done: [], hintCell: -1, cur: 0, stage: 0, hid: e.id};
   const r = document.querySelector(`input[name=level][value="${S.level}"]`); if (r) r.checked = true;
   unmarkDone('step2');
   showAreas(); render(); renderHist();
@@ -3701,7 +3786,7 @@ function unloadGame() {
 function deleteEntry(e) {
   if (!window.confirm(`Sudoku Nr. ${e.nr} aus der Historie löschen? Das lässt sich nicht rückgängig machen.`)) return;
   const wasCur = curEntry() === e, shown = hist.length - 1 - hist.indexOf(e);  // Position in der Tabelle (neueste zuerst)
-  hist.splice(hist.indexOf(e), 1); saveHist();
+  hist.splice(hist.indexOf(e), 1); saveHist({op: 'del', id: e.id});
   if (wasCur) unloadGame();
   renderHist();
   announce(`Sudoku Nr. ${e.nr} aus der Historie gelöscht.` + (wasCur ? ' Es ist kein Sudoku mehr geladen.' : ''), null, $('#hist-msg'));
@@ -3949,13 +4034,10 @@ async function newGame() {
 }
 btnNew.addEventListener('click', newGame);
 
-/* Bewertungsbereich und Anzahl der vorab geprüften Rätsel je Stufe in die Beschreibung schreiben */
+/* Bewertungsbereich je Stufe in die Beschreibung schreiben */
 document.querySelectorAll('[data-range]').forEach(el => {
   const rs = bankEntries(el.dataset.range).map(e => e.r);
   el.textContent = `Bewertung ${ratingText(Math.min(...rs))} bis ${ratingText(Math.max(...rs))}.`;
-});
-document.querySelectorAll('[data-bank]').forEach(el => {
-  el.textContent = `${bankEntries(el.dataset.bank).length} Rätsel ohne Wiederholung.`;
 });
 
 /* Schritt 1: Eingabe bestätigt die Schwierigkeit und springt zu Schritt 2 */
@@ -4023,11 +4105,14 @@ if (saved && saved.level === 'mittel') saved.level = 'leicht';  // frühere Stuf
 if (saved && Array.isArray(saved.puzzle) && saved.puzzle.length === 81 && LEVELS[saved.level]) {
   S = Object.assign({revealed: [], done: [], hintCell: -1, cur: 0, stage: 1, base: ''}, saved);
   const r = document.querySelector(`input[name=level][value="${S.level}"]`); if (r) r.checked = true;
+  if (typeof S.hid === 'number') { const old = hist.find(e => e.nr === S.hid); S.hid = old ? old.id : null; }  // früher stand hier die Nummer
   if (!curEntry()) addHist(null);  // Spielstand aus der Zeit vor der Historie: Erzeugungszeit unbekannt
   showAreas(); render();
   sayEl.textContent = `${loadedText(curEntry())} Wähle ein Feld oder „Alle Felder vorlesen“.`;
 }
 renderHist();
+syncNote('Gespeichert in diesem Browser.');
+sync();
 })();
 </script>
 </body>

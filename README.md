@@ -2,7 +2,9 @@
 
 An accessible sudoku page (`index.html`, German) for a blind solver: it picks a puzzle and
 reads the givens aloud block by block, so the puzzle can be set up on a physical board.
-Everything runs locally in one HTML file; no network access is needed.
+Everything runs locally in one HTML file; no network access is needed. Hosted with the files in
+`server/`, the page is password-protected and keeps the history per user on the server
+(see [Hosting](#hosting)).
 
 * **[HANDOVER.md](HANDOVER.md) (German):** for whoever maintains the live page. Covers the puzzle file,
   the changes compared with the original page, and how to bring them in.
@@ -27,6 +29,28 @@ possibly transposed before it is read, which keeps the difficulty identical.
 The ratings are Sudoku Explainer (SE) ratings: the difficulty of the hardest single step needed.
 They are announced with each puzzle ("Bewertung 11,5"). See [RATINGS.md](RATINGS.md) for how they
 are computed and why 9.0 to 11.9 is a far bigger step than 2.6 to 4.4.
+
+## Hosting
+
+For Apache with PHP (7.0 or newer). `server/` holds everything besides `index.html`:
+
+* `htaccess`: HTTP Basic Auth for the folder (uploaded as `.htaccess`), `no-cache` for the page.
+* `historie.php`: stores the history as one JSON file per signed-in user in `daten/`. It takes the
+  user name from Apache (`REMOTE_USER`). The page sends each change (`add`, `solve`, `del`) and
+  shows the server's state, so several devices share one history. Changes made while the server is
+  unreachable stay in `localStorage` and are sent later. Without the script (also from `file://`)
+  the history stays in the browser.
+* `einrichten.sh`: one-time setup. It needs SFTP only, no shell on the server. It creates or
+  updates the user in `.htpasswd`, writes the folder's absolute path into `.htaccess` and uploads
+  both with `historie.php` and `index.html`. To learn the path it uploads a PHP file with a random
+  name, requests it once through the web address and deletes it again:
+
+```bash
+server/einrichten.sh sftp-host https://sudoku.example.org username
+```
+
+Afterwards a new version of the page only needs `scp index.html sftp-host:`. Serve the page over
+HTTPS only: Basic Auth sends the password unencrypted.
 
 ## How the banks are built
 

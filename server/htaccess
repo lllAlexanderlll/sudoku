@@ -1,0 +1,30 @@
+# Passwortschutz für die Sudoku-Seite (HTTP Basic Auth).
+# Diese Datei liegt auf dem Server als „.htaccess“ neben der index.html.
+# einrichten.sh trägt den Pfad der Passwortdatei ein und lädt alles hoch.
+AuthType Basic
+AuthName "Sudoku"
+AuthUserFile @HTPASSWD@
+Require valid-user
+
+DirectoryIndex index.html
+
+# Passwortdatei und .htaccess nie ausliefern
+<FilesMatch "^\.ht">
+  Require all denied
+</FilesMatch>
+
+# Eine neu hochgeladene index.html gilt sofort: der Browser fragt jedes Mal nach, ob sie sich geändert hat
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# Basic Auth überträgt das Passwort unverschlüsselt. Die Seite deshalb nur über HTTPS anbieten:
+# beim Hoster „HTTPS erzwingen“ einschalten oder die folgenden Zeilen aktivieren.
+#<IfModule mod_rewrite.c>
+#  RewriteEngine On
+#  RewriteCond %{HTTPS} !=on
+#  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+#  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+#</IfModule>
