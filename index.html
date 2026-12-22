@@ -66,9 +66,10 @@ main{max-width:76rem;margin:0 auto;padding:.75rem 1rem 2.5rem;display:grid;gap:1
   .reader{grid-column:2;grid-row:3;position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem)}
 }
 
-/* Historie, Einstellungen und Bedienung: zugeklappt direkt unter der Hauptüberschrift */
+/* Historie, Einstellungen, Bedienung und Glossar: zugeklappt direkt unter der Hauptüberschrift */
 .tools{grid-column:1 / -1;display:grid;gap:1rem;align-items:start}
-@media (min-width:1000px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:700px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){.tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* Karten */
 .step,details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
@@ -160,11 +161,19 @@ select{padding:.4rem .6rem;border:2px solid var(--line);border-radius:12px;backg
 input[type=range]{accent-color:var(--ink)}
 
 /* Historie: aufgeklappt über die ganze Breite, damit die Tabelle Platz hat */
+@media (min-width:700px){.tools #history[open]{grid-column:1 / -1}}
 @media (min-width:1000px){
-  .tools #history[open]{grid-column:1 / -1}
   .acts{grid-auto-flow:column;justify-content:start}
 }
 #hist-msg:empty{margin:0}
+/* Glossar: Begriff (dt) und Erklärung (dd); aufgeklappt über die ganze Breite, die Stufen nebeneinander */
+.gloss{display:grid;gap:0 2.5rem}
+.gloss h2{font-size:1rem;margin:1rem 0 0}
+.gloss dl{margin:0}
+.gloss dt{font-weight:700;margin-top:.8rem}
+.gloss dd{margin:.15rem 0 0;font-size:.95rem;line-height:1.45}
+@media (min-width:700px){.tools #glossary[open]{grid-column:1 / -1}}
+@media (min-width:1000px){.gloss{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .acts{display:grid;gap:.35rem}
 #hist-table .btn[aria-current="true"]{background:var(--sel);color:var(--sel-ink);border-color:var(--sel)}
 #hist-table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.5rem}
@@ -224,6 +233,45 @@ input[type=range]{accent-color:var(--ink)}
       </ul>
       <p class="hint">Weiter liest erst die Zahlen eines Feldes, dann ihre Positionen, dann das nächste Feld.</p>
     </details>
+    <details id="glossary">
+      <summary>Glossar der Lösungstechniken</summary>
+      <p class="desc">Kandidaten sind die Zahlen, die in einer Zelle noch möglich sind. Eine Einheit ist eine Zeile, eine Spalte oder ein Block. Ein Block ist eines der neun Felder mit drei mal drei Zellen.</p>
+      <div class="gloss">
+        <div>
+          <h2>Techniken der Stufe Schwer</h2>
+          <dl>
+            <dt>Blockade</dt>
+            <dd>Ein Kandidat kommt in einem Block nur noch in einer Zeile oder Spalte vor. Im Rest dieser Zeile oder Spalte entfällt er. Umgekehrt: Kommt er in einer Zeile oder Spalte nur noch in einem Block vor, entfällt er im Rest des Blocks.</dd>
+            <dt>Paar</dt>
+            <dd>Nacktes Paar: Zwei Zellen einer Einheit enthalten nur dieselben zwei Kandidaten. Diese zwei Zahlen entfallen in allen anderen Zellen der Einheit. Verstecktes Paar: Zwei Zahlen kommen in einer Einheit nur noch in denselben zwei Zellen vor. In diesen zwei Zellen entfallen alle anderen Kandidaten.</dd>
+            <dt>Drilling</dt>
+            <dd>Wie das Paar, mit drei Zellen und drei Zahlen. Nicht jede der drei Zellen muss alle drei Zahlen enthalten.</dd>
+            <dt>X-Wing</dt>
+            <dd>Ein Kandidat kommt in zwei Zeilen jeweils nur in denselben zwei Spalten vor. In diesen zwei Spalten entfällt er in allen anderen Zeilen. Dasselbe gilt mit vertauschten Zeilen und Spalten.</dd>
+            <dt>Swordfish</dt>
+            <dd>Der X-Wing mit drei Zeilen und drei Spalten: Ein Kandidat kommt in drei Zeilen nur in denselben drei Spalten vor. In diesen drei Spalten entfällt er in allen anderen Zeilen. Nicht jede der drei Zeilen muss ihn in allen drei Spalten enthalten. Auch hier lassen sich Zeilen und Spalten vertauschen.</dd>
+            <dt>XY-Wing</dt>
+            <dd>Drei Zellen mit je zwei Kandidaten: eine Angelzelle mit X und Y, ein Flügel mit X und Z, der andere Flügel mit Y und Z. Jeder Flügel teilt eine Einheit mit der Angelzelle. Ob in der Angelzelle am Ende X oder Y steht: In einem der beiden Flügel steht dann Z. Deshalb entfällt Z in jeder Zelle, die mit beiden Flügeln eine Einheit teilt.</dd>
+          </dl>
+        </div>
+        <div>
+          <h2>Techniken der Stufe Experte</h2>
+          <dl>
+            <dt>Unique Rectangle</dt>
+            <dd>Vier Zellen bilden ein Rechteck aus zwei Zeilen und zwei Spalten in genau zwei Blöcken. Enthielten alle vier nur dieselben zwei Kandidaten, hätte das Sudoku zwei Lösungen. Ein Sudoku hat aber genau eine Lösung. Also muss in mindestens einer der Zellen eine andere Zahl stehen, und daraus folgen Streichungen.</dd>
+            <dt>Kette</dt>
+            <dd>Eine Folge von Schlüssen im Wechsel: Ist ein Kandidat falsch, muss ein zweiter richtig sein. Ist der zweite richtig, ist ein dritter falsch, und so weiter. Beginnt und endet die Kette mit einem Schluss der ersten Art, ist der erste oder der letzte Kandidat richtig. Stehen beide für dieselbe Zahl, entfällt diese Zahl in allen Zellen, die mit beiden Enden eine Einheit teilen. Eine X-Kette verfolgt nur eine einzige Zahl. Eine XY-Kette läuft durch Zellen mit je zwei Kandidaten.</dd>
+            <dt>Forcing Chain</dt>
+            <dd>Alle Kandidaten einer Zelle oder alle Plätze einer Zahl in einer Einheit werden einzeln durchgespielt. Führt jede Möglichkeit zur selben Folgerung, gilt diese Folgerung. Führt dagegen eine einzelne Annahme zu einem Widerspruch, ist sie falsch.</dd>
+          </dl>
+          <h2>Technik der Stufe Meister</h2>
+          <dl>
+            <dt>Verschachtelte Kette</dt>
+            <dd>Eine Forcing Chain, in der ein einzelner Schluss selbst erst durch eine weitere Forcing Chain bewiesen wird. Bei den schwersten Sudokus kommen so mehrere hundert Schlüsse zusammen.</dd>
+          </dl>
+        </div>
+      </div>
+    </details>
   </div>
   <div class="home" id="current">
     <h2 class="home-title" id="cur-title">Noch kein Sudoku erzeugt</h2>
@@ -237,8 +285,8 @@ input[type=range]{accent-color:var(--ink)}
       <legend class="sr-only">Schwierigkeit</legend>
       <div class="levels">
         <label class="level"><input type="radio" name="level" value="leicht"><span><b>Zu Leicht</b><small>Etwa 31 Zahlen, im Browser erzeugt. Nur einfache Schritte nötig. <span data-solved="leicht"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="schwer"><span><b>Schwer</b><small><span data-range="schwer"></span> Braucht Techniken wie Blockaden, Paare, Drillinge, X-Wing und XY-Wing. <span data-solved="schwer"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></label>
-        <label class="level"><input type="radio" name="level" value="experte"><span><b>Experte</b><small><span data-range="experte"></span> Braucht fortgeschrittene Techniken wie Swordfish, Unique Rectangles, Ketten und Forcing Chains. <span data-solved="experte"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="schwer"><span><b>Schwer</b><small><span data-range="schwer"></span> Braucht Techniken wie Blockaden, Paare, Drillinge, X-Wing, Swordfish und XY-Wing. <span data-solved="schwer"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></label>
+        <label class="level"><input type="radio" name="level" value="experte"><span><b>Experte</b><small><span data-range="experte"></span> Braucht fortgeschrittene Techniken wie Unique Rectangles, Ketten und Forcing Chains. <span data-solved="experte"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></label>
         <label class="level"><input type="radio" name="level" value="meister"><span><b>Meister</b><small><span data-range="meister"></span> Aus der Rangliste der schwersten Sudokus. Braucht verschachtelte Ketten. <span data-solved="meister"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></label>
         <label class="level"><input type="radio" name="level" value="extrem" checked><span><b>Extrem</b><small><span data-range="extrem"></span> Die schwersten bekannten Sudokus der Welt. <span data-solved="extrem"></span></small></span><span class="meter" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></label>
       </div>
@@ -3957,13 +4005,13 @@ function repeat() {
 $('#btn-all').addEventListener('click', readAll);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') stopSpeech(); });
 
-/* Rücktaste: Historie, Einstellungen und Bedienung zuklappen, sonst zurück zur Wahl der Schwierigkeit */
+/* Rücktaste: Historie, Einstellungen, Bedienung und Glossar zuklappen, sonst zurück zur Wahl der Schwierigkeit */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Backspace' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
   const a = document.activeElement;
   if (a && (a.isContentEditable || (a.tagName === 'INPUT' && /^(text|search|email|number|password|tel|url)$/i.test(a.type)) || a.tagName === 'TEXTAREA')) return;
   e.preventDefault();
-  const folded = [$('#history'), $('#settings'), $('#help')].find(d => d.contains(a));
+  const folded = [$('#history'), $('#settings'), $('#help'), $('#glossary')].find(d => d.contains(a));
   if (folded) {
     folded.open = false;
     folded.querySelector('summary').focus();

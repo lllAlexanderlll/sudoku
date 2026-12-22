@@ -59,9 +59,14 @@ Base value by kind of chain:
 | 8.0 | multiple forcing chains (several chains from one cell or one house) |
 | 8.5 | dynamic forcing chains (a chain may use the results of earlier links) |
 | 9.0 | dynamic forcing chains "+": the chain may also use basic techniques along the way |
-| 9.5 | nested forcing chains, level 2: a link of the chain is itself proved by a forcing chain |
-| 10.0 | nested, level 3 |
-| 10.5 | nested, level 4 |
+| 9.5 | nested forcing chains: a link of the chain is itself proved by an inner chain, here a simple forcing chain |
+| 10.0 | nested, the inner chain may be a multiple forcing chain |
+| 10.5 | nested, the inner chain may be a dynamic forcing chain |
+
+The three nested kinds do not differ in how deep chains sit inside each other. It is always a
+chain inside a chain. They differ in how strong the inner chain may be. Sudoku Explainer names
+them "Nested Forcing Chains (+ Forcing Chains)", "(+ Multiple Forcing Chains)" and
+"(+ Dynamic Forcing Chains)".
 
 Size bonus: +0.1 each time the chain (all nested sub-chains counted) grows past
 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512 … links. The steps alternate
@@ -69,16 +74,16 @@ between ×1.5 and ×1.33, so:
 
 * **+0.1 ≈ 1.4 times as many links**
 * **+0.2 = twice as many links**
-* **+0.5 ≈ six times as many links, or one more level of nesting**
+* **+0.5 ≈ six times as many links, or the next stronger kind of inner chain**
 
 That is why a small difference matters so much at the top:
 
 | Rating | What the hardest step needs (one of) |
 |--------|--------------------------------------|
 | 9.0 | a dynamic "+" chain of up to 4 links, or a dynamic chain of about 20 links |
-| 10.0 | chains nested three deep of up to 4 links, nested two deep of about 20, or a dynamic "+" chain of about 100–130 |
-| 11.3 | chains nested four deep with about 50–64 links in total, or three deep with about 260–380 |
-| 11.9 | chains nested four deep with about 400–500 links in total |
+| 10.0 | a nested chain with multiple forcing chains inside of up to 4 links, one with simple forcing chains inside of about 20, or a dynamic "+" chain of about 100–130 |
+| 11.3 | a nested chain with dynamic forcing chains inside of about 50–64 links in total, or one with multiple forcing chains inside of about 260–380 |
+| 11.9 | a nested chain with dynamic forcing chains inside of about 400–500 links in total |
 
 From 9.0 to 11.9 the hardest step grows more than a hundredfold. From 2.6 to 4.4 it only
 moves from one small pattern to a slightly larger one.
