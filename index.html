@@ -66,10 +66,10 @@ main{max-width:76rem;margin:0 auto;padding:.75rem 1rem 2.5rem;display:grid;gap:1
   .reader{grid-column:2;grid-row:3;position:sticky;top:calc(env(safe-area-inset-top,0px) + 1rem)}
 }
 
-/* Historie, Einstellungen, Bedienung und Glossar: zugeklappt direkt unter der Hauptüberschrift */
+/* Historie, Bedienung und Glossar: zugeklappt direkt unter der Hauptüberschrift */
 .tools{grid-column:1 / -1;display:grid;gap:1rem;align-items:start}
 @media (min-width:700px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1000px){.tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1000px){.tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* Karten */
 .step,details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
@@ -143,7 +143,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 @media (max-width:520px){
   .tagline{display:none}
 }
-/* Einstellungen */
+/* Aufklappbare Bereiche */
 details{padding:0 1.1rem}
 details[open]{padding-bottom:1.1rem}
 summary{font-weight:700;font-size:1.1rem;padding:.7rem 0;cursor:pointer;box-sizing:border-box;min-height:52px;display:flex;align-items:center;gap:.5rem}
@@ -151,14 +151,8 @@ summary::-webkit-details-marker{display:none}
 /* Dreieck aus Rahmenlinien statt eines Zeichens, damit Screenreader es nicht mitlesen */
 summary::before{content:"";flex:none;width:0;height:0;border:.35em solid transparent;border-left:.5em solid currentColor;border-right:0}
 details[open]>summary::before{transform:rotate(90deg)}
-.setting{display:flex;gap:.75rem;align-items:flex-start;padding:.7rem 0;border-top:1px solid var(--line)}
-.setting input{width:1.35rem;height:1.35rem;accent-color:var(--ink);margin:.15rem 0 0;flex:none}
 .desc{display:block;color:var(--muted);font-size:.9rem;line-height:1.35}
 .field{padding:.7rem 0;border-top:1px solid var(--line)}
-label.f{display:block;font-weight:700;margin-bottom:.3rem}
-select,input[type=range]{font:inherit;width:100%;min-height:48px}
-select{padding:.4rem .6rem;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}
-input[type=range]{accent-color:var(--ink)}
 
 /* Historie: aufgeklappt über die ganze Breite, damit die Tabelle Platz hat */
 @media (min-width:700px){.tools #history[open]{grid-column:1 / -1}}
@@ -209,15 +203,6 @@ input[type=range]{accent-color:var(--ink)}
         <tbody></tbody>
       </table>
     </details>
-    <details id="settings">
-      <summary>Einstellungen für die Sprachausgabe</summary>
-      <label class="setting"><input type="checkbox" id="set-speech"><span><span class="lbl">Eingebaute Sprachausgabe</span><span class="desc">Liest alles mit der Stimme des Browsers vor. Nur ohne Screenreader einschalten, sonst wird alles doppelt gesprochen.</span></span></label>
-      <div class="field"><label class="f" for="set-voice">Stimme</label><select id="set-voice"></select></div>
-      <div class="field"><label class="f" for="set-rate">Sprechtempo: <output id="rate-out" for="set-rate">1</output></label><input type="range" id="set-rate" min="0.5" max="1.8" step="0.1"></div>
-      <label class="setting"><input type="checkbox" id="set-count"><span><span class="lbl">Anzahl der Zahlen pro Feld ansagen</span><span class="desc">Zum Beispiel „Feld oben links, 3 Zahlen: 2, 4 und 8“.</span></span></label>
-      <div class="field"><button type="button" class="btn" id="btn-test">Stimme testen</button></div>
-      <p class="desc" id="speech-warn" hidden>Dein Browser bietet keine eingebaute Sprachausgabe. Alle Ansagen gehen trotzdem an deinen Screenreader.</p>
-    </details>
     <details id="help">
       <summary>Bedienung und Tastenkürzel</summary>
       <ul class="keys" aria-label="Tastenkürzel">
@@ -226,7 +211,6 @@ input[type=range]{accent-color:var(--ink)}
         <li><span>Weiter:</span> <b>Enter oder Leertaste</b></li>
         <li><span>Wiederholen:</span> <b>W</b></li>
         <li><span>Alle Felder vorlesen:</span> <b>A</b></li>
-        <li class="tts-only"><span>Stimme stoppen:</span> <b>Esc</b></li>
         <li><span>Einen Schritt zurück:</span> <b>Rücktaste</b></li>
         <li><span>Schwierigkeit wählen:</span> <b>S</b></li>
         <li><span>Neues Sudoku:</span> <b>N</b></li>
@@ -3613,38 +3597,17 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const listDE = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];
 
 /* ---------- Speicher ---------- */
-const KEY_SET = 'sudoku-ansage-settings-v4', KEY_GAME = 'sudoku-ansage-game-v2';
+const KEY_GAME = 'sudoku-ansage-game-v2';
 const store = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-// Die eingebaute Stimme ist aus, solange sie niemand einschaltet: Ansagen gehen an den Screenreader
-const settings = Object.assign({speech: false, voice: '', rate: 1.2, count: true}, store.get(KEY_SET) || {});
-const saveSettings = () => store.set(KEY_SET, settings);
 
-/* ---------- Sprache ---------- */
-const hasTTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
-let voices = [], speakTimer = null;
+/* ---------- Ansagen ----------
+   Die Seite spricht nicht selbst. Jede Ansage steht in einer Live-Region, der Screenreader liest sie vor. */
 const sayEl = $('#say');
-function pickVoice() { return voices.find(v => v.voiceURI === settings.voice) || voices.find(v => /^de/i.test(v.lang)) || null; }
-function utter(text, onstart) {
-  const u = new SpeechSynthesisUtterance(text), v = pickVoice();
-  u.lang = v ? v.lang : 'de-DE'; if (v) u.voice = v; u.rate = settings.rate;
-  if (onstart) u.onstart = onstart;
-  return u;
-}
-function stopSpeech() { if (hasTTS) { clearTimeout(speakTimer); window.speechSynthesis.cancel(); } }
-// parts: [{text, onstart}] oder ein Text
-const ttsOn = () => hasTTS && settings.speech;
-function speak(parts) {
-  if (!ttsOn()) return;
-  if (typeof parts === 'string') parts = [{text: parts}];
-  stopSpeech();
-  speakTimer = setTimeout(() => parts.forEach(p => window.speechSynthesis.speak(utter(p.text, p.onstart))), 50);
-}
 function liveSet(el, text) { el.textContent = ''; setTimeout(() => { el.textContent = text; }, 30); }
-// Für den Screenreader (Live-Region) und die eingebaute Stimme
-function announce(text, parts, el = sayEl) { liveSet(el, text); speak(parts || text); }
+function announce(text, el = sayEl) { liveSet(el, text); }
 
 /* ---------- Zustand ---------- */
 let S = null, generating = false;
@@ -3764,7 +3727,7 @@ function addHist(gen) {
 function setSolved(e, solved, el) {
   e.sol = solved ? new Date().toISOString() : null;
   saveHist({op: 'solve', id: e.id, sol: e.sol}); renderHist();
-  announce(solved ? `Sudoku Nr. ${e.nr} als gelöst markiert ${whenText(e.sol)}.` : `Sudoku Nr. ${e.nr} als ungelöst markiert.`, null, el);
+  announce(solved ? `Sudoku Nr. ${e.nr} als gelöst markiert ${whenText(e.sol)}.` : `Sudoku Nr. ${e.nr} als ungelöst markiert.`, el);
 }
 function renderHist() {
   // Überschrift und Gelöst-Umschalter: das aktuelle Sudoku
@@ -3812,18 +3775,16 @@ function renderHist() {
 const loadedText = e => `Sudoku Nr. ${e.nr}, ${LEVELS[e.level].name}, ${e.gen ? `vom ${dateDE(new Date(e.gen))} um ${timeDE(new Date(e.gen))} Uhr ` : ''}ist geladen.`;
 /* Ein Sudoku aus der Historie wieder laden. Die Lösung wird aus dem Rätsel neu berechnet. */
 function loadEntry(e) {
-  stopSpeech();
   const puzzle = parseGrid(e.puzzle);
   S = {level: e.level, puzzle, solution: solve(puzzle, 1, false).solution, clues: e.clues, base: e.base || '', revealed: [], done: [], hintCell: -1, cur: 0, stage: 0, hid: e.id};
   const r = document.querySelector(`input[name=level][value="${S.level}"]`); if (r) r.checked = true;
   unmarkDone('step2');
   showAreas(); render(); renderHist();
   sayEl.textContent = loadedText(e);
-  announce(loadedText(e), null, $('#hist-msg'));
+  announce(loadedText(e), $('#hist-msg'));
 }
 /* Kein Sudoku mehr geladen: Vorlesebereich leeren und ausblenden */
 function unloadGame() {
-  stopSpeech();
   S = null;
   try { localStorage.removeItem(KEY_GAME); } catch (x) {}
   $('#reader-area').hidden = true; $('#btn-all').hidden = true; $('#btn-solved').hidden = true;
@@ -3837,7 +3798,7 @@ function deleteEntry(e) {
   hist.splice(hist.indexOf(e), 1); saveHist({op: 'del', id: e.id});
   if (wasCur) unloadGame();
   renderHist();
-  announce(`Sudoku Nr. ${e.nr} aus der Historie gelöscht.` + (wasCur ? ' Es ist kein Sudoku mehr geladen.' : ''), null, $('#hist-msg'));
+  announce(`Sudoku Nr. ${e.nr} aus der Historie gelöscht.` + (wasCur ? ' Es ist kein Sudoku mehr geladen.' : ''), $('#hist-msg'));
   const dels = document.querySelectorAll('#hist-table button[data-act="del"]');
   (dels[Math.min(shown, dels.length - 1)] || $('#btn-export')).focus();
 }
@@ -3849,7 +3810,7 @@ $('#hist-table').addEventListener('click', ev => {
   if (!e) return;
   if (b.dataset.act === 'del') { deleteEntry(e); return; }
   if (b.dataset.act === 'solve') setSolved(e, !e.sol, $('#hist-msg'));
-  else if (curEntry() === e) announce(`Sudoku Nr. ${e.nr} ist bereits geladen.`, null, $('#hist-msg'));
+  else if (curEntry() === e) announce(`Sudoku Nr. ${e.nr} ist bereits geladen.`, $('#hist-msg'));
   else loadEntry(e);
   // Die Tabelle wurde neu aufgebaut: Fokus zurück auf denselben Knopf derselben Zeile
   const again = $(`#hist-table button[data-nr="${e.nr}"][data-act="${b.dataset.act}"]`);
@@ -3857,7 +3818,7 @@ $('#hist-table').addEventListener('click', ev => {
 });
 /* Export als CSV: Semikolon und UTF-8 mit BOM, damit Excel die Datei direkt richtig öffnet */
 $('#btn-export').addEventListener('click', () => {
-  if (!hist.length) { announce('Die Historie ist noch leer.', null, $('#hist-msg')); return; }
+  if (!hist.length) { announce('Die Historie ist noch leer.', $('#hist-msg')); return; }
   const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
   const when = iso => { if (!iso) return ''; const d = new Date(iso); return `${dateDE(d)} ${timeDE(d)}:${two(d.getSeconds())}`; };
   const lines = [['Nr', 'Schwierigkeit', 'Vorgaben', 'Erzeugt', 'Gelöst', 'Herkunft', 'Rätsel'].map(q).join(';')];
@@ -3868,7 +3829,7 @@ $('#btn-export').addEventListener('click', () => {
   a.download = `sudoku-historie-${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}.csv`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  announce(`Historie mit ${hist.length} ${hist.length === 1 ? 'Eintrag' : 'Einträgen'} als CSV-Datei exportiert.`, null, $('#hist-msg'));
+  announce(`Historie mit ${hist.length} ${hist.length === 1 ? 'Eintrag' : 'Einträgen'} als CSV-Datei exportiert.`, $('#hist-msg'));
 });
 
 function saveGame() { if (S) store.set(KEY_GAME, S); }
@@ -3900,7 +3861,7 @@ function numbersText(b) {
   let t = BLOCK_NAMES[b];
   if (!given.length) t += ': keine Zahlen vorgegeben.';
   else {
-    if (settings.count) t += `, ${given.length} ${given.length === 1 ? 'Zahl' : 'Zahlen'}`;
+    t += `, ${given.length} ${given.length === 1 ? 'Zahl' : 'Zahlen'}`;
     t += `: ${sortedDigits(given)}.`;
   }
   if (rev.length) t += ` Dazu von dir aufgedeckt: ${sortedDigits(rev)}.`;
@@ -3958,22 +3919,14 @@ const FINISH = 'Das war das letzte Feld. Alle Zahlen sind vorgelesen. Viel Spaß
 // Die Bedienung steht als kurze Tastenliste oben unter „Bedienung und Tastenkürzel“ und wird nicht angesagt
 function introText() { return `Das Sudoku hat ${S.clues} vorgegebene Zahlen.`; }
 function readAll() {
-  const parts = [{text: introText()}], texts = [introText()];
+  const texts = [introText()];
   for (let b = 0; b < 9; b++) {
-    const n = numbersText(b);
-    parts.push({text: n, onstart: () => { S.cur = b; S.stage = 1; render(); sayEl.textContent = n; }});
-    texts.push(n);
-    if (!blockEmpty(b)) {
-      const p = positionsText(b);
-      parts.push({text: p, onstart: () => { S.stage = 2; render(); sayEl.textContent = p; }});
-      texts.push(p);
-    }
+    texts.push(numbersText(b));
+    if (!blockEmpty(b)) texts.push(positionsText(b));
   }
-  parts.push({text: 'Ende. Alle 9 Felder sind vorgelesen. Viel Spaß beim Lösen!', onstart: () => { markDone('step2'); sayEl.textContent = 'Alle 9 Felder sind vorgelesen. Viel Spaß beim Lösen!'; }});
   texts.push('Ende. Viel Spaß beim Lösen!');
+  markDone('step2');
   liveSet(sayEl, texts.join(' '));
-  if (!ttsOn()) markDone('step2');
-  speak(parts);
 }
 /* Gelber Haken nur, wenn ein Schritt in dieser Sitzung erfolgreich ausgeführt wurde */
 function markDone(id) { $('#' + id).classList.add('done'); }
@@ -4003,15 +3956,14 @@ function repeat() {
   else if (S.stage === 1) sayNumbers(S.cur); else sayPositions(S.cur);
 }
 $('#btn-all').addEventListener('click', readAll);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') stopSpeech(); });
 
-/* Rücktaste: Historie, Einstellungen, Bedienung und Glossar zuklappen, sonst zurück zur Wahl der Schwierigkeit */
+/* Rücktaste: Historie, Bedienung und Glossar zuklappen, sonst zurück zur Wahl der Schwierigkeit */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Backspace' || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
   const a = document.activeElement;
   if (a && (a.isContentEditable || (a.tagName === 'INPUT' && /^(text|search|email|number|password|tel|url)$/i.test(a.type)) || a.tagName === 'TEXTAREA')) return;
   e.preventDefault();
-  const folded = [$('#history'), $('#settings'), $('#help'), $('#glossary')].find(d => d.contains(a));
+  const folded = [$('#history'), $('#help'), $('#glossary')].find(d => d.contains(a));
   if (folded) {
     folded.open = false;
     folded.querySelector('summary').focus();
@@ -4064,7 +4016,6 @@ async function newGame() {
   generating = true;
   btnNew.disabled = true; btnNew.textContent = 'Wird erzeugt …';
   if (!L.bank) {
-    speak(`Erzeuge ein Sudoku, Schwierigkeit ${L.name}. Bitte warten.`);
     await new Promise(r => setTimeout(r, 80));
   }
   const p = await generate(levelKey);
@@ -4089,63 +4040,15 @@ document.querySelectorAll('[data-range]').forEach(el => {
 });
 
 /* Schritt 1: Eingabe bestätigt die Schwierigkeit und springt zu Schritt 2 */
-const levelText = r => { const l = r.closest('label'); return `${l.querySelector('b').textContent}. ${l.querySelector('small').textContent}`; };
-document.querySelectorAll('input[name=level]').forEach(r => {
-  // Bei jeder Auswahl (Pfeiltasten, Klick) und beim Hineinspringen den Text vorlesen
-  r.addEventListener('change', () => { unmarkDone('step1'); if (r.checked) speak(levelText(r)); });
-  r.addEventListener('focus', () => { if (r.checked) speak(`Schwierigkeit wählen. Ausgewählt: ${levelText(r)}`); });
-});
+document.querySelectorAll('input[name=level]').forEach(r => r.addEventListener('change', () => unmarkDone('step1')));
 document.querySelectorAll('input[name=level]').forEach(r => r.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
   e.preventDefault();
   r.checked = true;
   markDone('step1');
-  const name = LEVELS[r.value].name;
   btnNew.focus();
-  speak(`Schwierigkeit ${name} gewählt. Eingabe erzeugt das Sudoku.`);
 }));
 
-/* ---------- Einstellungen ---------- */
-const voiceSel = $('#set-voice'), rateIn = $('#set-rate'), rateOut = $('#rate-out');
-const fmt = v => String(v).replace('.', ',');
-function populateVoices() {
-  voices = window.speechSynthesis.getVoices();
-  const de = voices.filter(v => /^de/i.test(v.lang)), list = de.length ? de : voices;
-  voiceSel.innerHTML = '';
-  voiceSel.add(new Option('Automatisch (deutsche Stimme)', ''));
-  list.forEach(v => voiceSel.add(new Option(`${v.name} (${v.lang})`, v.voiceURI)));
-  voiceSel.value = list.some(v => v.voiceURI === settings.voice) ? settings.voice : '';
-}
-/* Stimme, Tempo, Test und der Hinweis auf Esc gehören zur eingebauten Stimme und sind ohne sie abgeschaltet */
-function syncSpeechUI() {
-  const on = ttsOn();
-  [voiceSel, rateIn, $('#btn-test')].forEach(el => { el.disabled = !on; });
-  document.querySelectorAll('.tts-only').forEach(el => { el.hidden = !on; });
-}
-for (const [k, sel] of [['speech', '#set-speech'], ['count', '#set-count']]) {
-  const el = $(sel); el.checked = !!settings[k];
-  el.addEventListener('change', () => {
-    settings[k] = el.checked; saveSettings();
-    if (k === 'speech') { if (!el.checked) stopSpeech(); syncSpeechUI(); }
-    render();
-    speak(`${el.closest('label').querySelector('.lbl').textContent} ${el.checked ? 'an' : 'aus'}.`);
-  });
-}
-rateIn.value = settings.rate; rateOut.textContent = fmt(settings.rate);
-rateIn.addEventListener('input', () => { rateOut.textContent = fmt(rateIn.value); });
-rateIn.addEventListener('change', () => { settings.rate = +rateIn.value; saveSettings(); speak(`Tempo ${fmt(settings.rate)}. Feld oben links: obere Reihe Mitte 4.`); });
-voiceSel.addEventListener('change', () => { settings.voice = voiceSel.value; saveSettings(); speak('Feld oben links: obere Reihe Mitte 4, mittlere Reihe rechts 8.'); });
-$('#btn-test').addEventListener('click', () => {
-  speak([{text: 'Feld oben links, 3 Zahlen: 2, 4 und 8.'}, {text: 'Positionen: Obere Reihe Mitte 4, mittlere Reihe rechts 8, untere Reihe links 2.'}]);
-});
-if (hasTTS) {
-  populateVoices();
-  if ('onvoiceschanged' in window.speechSynthesis) window.speechSynthesis.onvoiceschanged = populateVoices;
-} else {
-  $('#set-speech').disabled = true;
-  $('#set-speech').checked = false; $('#speech-warn').hidden = false;
-}
-syncSpeechUI();
 
 /* ---------- Start ---------- */
 const saved = store.get(KEY_GAME);
